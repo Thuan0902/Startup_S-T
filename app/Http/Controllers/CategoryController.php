@@ -43,7 +43,7 @@ class CategoryController extends Controller
 
         Category::create($validated);
 
-        return redirect()->route('category')->with('success', 'Category created successfully.');
+        return redirect()->route('category')->with('success', 'Đã tạo danh mục.');
     }
 
     public function update(Request $request, Category $category)
@@ -58,17 +58,17 @@ class CategoryController extends Controller
 
         $category->update($validated);
 
-        return redirect()->route('category')->with('success', 'Category updated successfully.');
+        return redirect()->route('category')->with('success', 'Đã cập nhật danh mục.');
     }
 
     public function destroy(Category $category)
     {
         if ($category->products()->exists()) {
-            return redirect()->route('category')->with('error', 'Cannot delete category because it has products.');
+            return redirect()->route('category')->with('error', 'Không thể xóa danh mục vì vẫn còn sản phẩm thuộc danh mục này.');
         }
 
         $category->delete();
 
-        return redirect()->route('category')->with('success', 'Category deleted successfully.');
+        return redirect()->route('category')->with('success', 'Đã xóa danh mục.');
     }
 }

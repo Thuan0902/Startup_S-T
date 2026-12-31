@@ -44,4 +44,26 @@ class Product extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function marketplaceOffers()
+    {
+        return $this->hasMany(MarketplaceOffer::class);
+    }
+
+    public function getDisplayAffiliateUrlAttribute(): ?string
+    {
+        $offer = $this->relationLoaded('marketplaceOffers')
+            ? $this->marketplaceOffers
+                ->filter(fn ($item) => ! $item->mock_data)
+                ->whereNotNull('price')
+                ->sortBy('price')
+                ->first()
+            : $this->marketplaceOffers()
+                ->where('mock_data', false)
+                ->whereNotNull('price')
+                ->orderBy('price')
+                ->first();
+
+        return $offer?->affiliate_url ?: $offer?->product_url ?: $this->affiliate_link;
+    }
 }

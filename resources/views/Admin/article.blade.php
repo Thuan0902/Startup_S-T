@@ -7,8 +7,8 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-body">
-                        <h4 class="card-title">Quan ly bai viet</h4>
-                        <p class="card-subtitle">Danh sach bai viet</p>
+                        <h4 class="card-title">Quản lý bài viết</h4>
+                        <p class="card-subtitle">Danh sách bài viết</p>
 
                         @if (session('success'))
                             <div class="alert alert-success mt-3">{{ session('success') }}</div>
@@ -29,11 +29,11 @@
 
                         <form method="GET" action="{{ route('article') }}" class="row g-2 mt-2 mb-3">
                             <div class="col-md-3">
-                                <input type="text" name="q" class="form-control" placeholder="Tim theo tieu de hoac mo ta" value="{{ $search ?? '' }}">
+                                <input type="text" name="q" class="form-control" placeholder="Tìm theo tiêu đề hoặc mô tả" value="{{ $search ?? '' }}">
                             </div>
                             <div class="col-md-3">
                                 <select name="category_id" class="form-select">
-                                    <option value="">Tat ca danh muc</option>
+                                    <option value="">Tất cả danh mục</option>
                                     @foreach ($categories as $category)
                                         <option value="{{ $category->id }}" {{ (string) ($categoryFilter ?? '') === (string) $category->id ? 'selected' : '' }}>
                                             {{ $category->name }}
@@ -43,7 +43,7 @@
                             </div>
                             <div class="col-md-3">
                                 <select name="product_id" class="form-select">
-                                    <option value="">Tat ca san pham</option>
+                                    <option value="">Tất cả sản phẩm</option>
                                     @foreach ($products as $product)
                                         <option value="{{ $product->id }}" {{ (string) ($productFilter ?? '') === (string) $product->id ? 'selected' : '' }}>
                                             {{ $product->name }}
@@ -53,7 +53,7 @@
                             </div>
                             <div class="col-md-3">
                                 <select name="occasion_id" class="form-select">
-                                    <option value="">Tat ca dip</option>
+                                    <option value="">Tất cả dịp</option>
                                     @foreach ($occasions as $occasion)
                                         <option value="{{ $occasion->id }}" {{ (string) ($occasionFilter ?? '') === (string) $occasion->id ? 'selected' : '' }}>
                                             {{ $occasion->name }}
@@ -63,14 +63,14 @@
                             </div>
                             <div class="col-md-1">
                                 <select name="status" class="form-select">
-                                    <option value="">TT</option>
-                                    <option value="1" {{ ($status ?? '') === '1' ? 'selected' : '' }}>On</option>
-                                    <option value="0" {{ ($status ?? '') === '0' ? 'selected' : '' }}>Off</option>
+                                    <option value="">Trạng thái</option>
+                                    <option value="1" {{ ($status ?? '') === '1' ? 'selected' : '' }}>Đang bật</option>
+                                    <option value="0" {{ ($status ?? '') === '0' ? 'selected' : '' }}>Đang tắt</option>
                                 </select>
                             </div>
                             <div class="col-md-2 d-flex gap-2">
-                                <button type="submit" class="btn btn-primary">Loc</button>
-                                <a href="{{ route('article') }}" class="btn btn-light">Reset</a>
+                                <button type="submit" class="btn btn-primary">Lọc</button>
+                                <a href="{{ route('article') }}" class="btn btn-light">Đặt lại</a>
                             </div>
                         </form>
 
@@ -78,15 +78,15 @@
                             <table class="table mb-0 align-middle fs-3">
                                 <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Tieu de</th>
-                                        <th>Mo ta</th>
-                                        <th>Danh muc</th>
-                                        <th>San pham</th>
-                                        <th>Dip</th>
-                                        <th>Approval</th>
-                                        <th>Anh bai viet</th>
-                                        <th>Hien thi</th>
+                                        <th>Mã</th>
+                                        <th>Tiêu đề</th>
+                                        <th>Mô tả</th>
+                                        <th>Danh mục</th>
+                                        <th>Sản phẩm</th>
+                                        <th>Dịp</th>
+                                        <th>Trạng thái duyệt</th>
+                                        <th>Ảnh bài viết</th>
+                                        <th>Hiển thị</th>
                                         <th>Thao tac</th>
                                     </tr>
                                 </thead>
@@ -131,64 +131,27 @@
                                             </td>
                                             <td>
                                                 @if ($article->status)
-                                                    <span class="badge bg-success">Bat</span>
+                                                    <span class="badge bg-success">Bật</span>
                                                 @else
-                                                    <span class="badge bg-secondary">Tat</span>
+                                                    <span class="badge bg-secondary">Tắt</span>
                                                 @endif
                                             </td>
                                             <td>
-                                                <details>
-                                                    <summary class="btn btn-sm btn-outline-primary mb-2">Sua</summary>
-                                                    <form method="POST" action="{{ route('article.update', $article) }}" class="mb-2" enctype="multipart/form-data">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        @php
-                                                            $selectedCategoryIds = $article->categories->pluck('id')->all();
-                                                            $selectedProductIds = $article->products->pluck('id')->all();
-                                                        @endphp
-                                                        <input type="text" name="title" class="form-control mb-2" value="{{ $article->title }}" maxlength="200" required>
-                                                        <textarea name="description" class="form-control mb-2" rows="2">{{ $article->description }}</textarea>
-                                                        <label class="form-label mb-1">Danh muc lien quan (co the chon nhieu)</label>
-                                                        <select name="category_ids[]" class="form-select mb-2" multiple size="4">
-                                                            @foreach ($categories as $category)
-                                                                <option value="{{ $category->id }}" {{ in_array((int) $category->id, $selectedCategoryIds, true) ? 'selected' : '' }}>
-                                                                    {{ $category->name }}
-                                                                </option>
-                                                            @endforeach
-                                                        </select>
-                                                        <label class="form-label mb-1">San pham lien quan (co the chon nhieu)</label>
-                                                        <select name="product_ids[]" class="form-select mb-2" multiple size="4">
-                                                            @foreach ($products as $product)
-                                                                <option value="{{ $product->id }}" {{ in_array((int) $product->id, $selectedProductIds, true) ? 'selected' : '' }}>
-                                                                    {{ $product->name }}
-                                                                </option>
-                                                            @endforeach
-                                                        </select>
-                                                        <label class="form-label mb-1">Dip</label>
-                                                        <select name="occasion_id" class="form-select mb-2">
-                                                            <option value="">Chon dip</option>
-                                                            @foreach ($occasions as $occasion)
-                                                                <option value="{{ $occasion->id }}" {{ $article->occasion_id == $occasion->id ? 'selected' : '' }}>
-                                                                    {{ $occasion->name }}
-                                                                </option>
-                                                            @endforeach
-                                                        </select>
-                                                        @if ($article->images->count() > 0)
-                                                            <div class="mb-2 d-flex gap-1 flex-wrap">
-                                                                @foreach ($article->images->take(3) as $image)
-                                                                    <img src="{{ asset('storage/' . $image->image_path) }}" alt="current article image" width="60" class="rounded">
-                                                                @endforeach
-                                                            </div>
-                                                        @endif
-                                                        <label class="form-label mb-1">Anh bai viet (toi da 3 anh, upload moi se thay anh cu)</label>
-                                                        <input type="file" name="images[]" class="form-control mb-2" multiple accept="image/*">
-                                                        <div class="form-check mb-2">
-                                                            <input type="checkbox" class="form-check-input" id="edit_article_status_{{ $article->id }}" name="status" value="1" {{ $article->status ? 'checked' : '' }}>
-                                                            <label class="form-check-label" for="edit_article_status_{{ $article->id }}">Hien thi</label>
-                                                        </div>
-                                                        <button type="submit" class="btn btn-sm btn-primary">Luu</button>
-                                                    </form>
-                                                </details>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-primary mb-2"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#editArticleModal"
+                                                    data-update-url="{{ route('article.update', $article) }}"
+                                                    data-title="{{ $article->title }}"
+                                                    data-description="{{ $article->description }}"
+                                                    data-category-ids="{{ $article->categories->pluck('id')->implode(',') }}"
+                                                    data-product-ids="{{ $article->products->pluck('id')->implode(',') }}"
+                                                    data-occasion-id="{{ $article->occasion_id }}"
+                                                    data-status="{{ (int) $article->status }}"
+                                                >
+                                                    Sửa
+                                                </button>
                                                 @if($article->approval_status === 'pending')
                                                     <form method="POST" action="{{ route('article.approve', $article) }}" class="d-inline">
                                                         @csrf
@@ -199,16 +162,16 @@
                                                         <button type="submit" class="btn btn-sm btn-warning" onclick="return confirm('Từ chối bài viết này?')">Từ chối</button>
                                                     </form>
                                                 @endif
-                                                <form method="POST" action="{{ route('article.destroy', $article) }}" onsubmit="return confirm('Xoa bai viet nay?')">
+                                                <form method="POST" action="{{ route('article.destroy', $article) }}" onsubmit="return confirm('Xóa bài viết này?')">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger">Xoa</button>
+                                                    <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
                                                 </form>
                                             </td>
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="9" class="text-center">Chua co du lieu.</td>
+                                            <td colspan="10" class="text-center">Chưa có dữ liệu.</td>
                                         </tr>
                                     @endforelse
                                 </tbody>
@@ -217,26 +180,94 @@
                         <div class="mt-3">
                             {{ $articles->links() }}
                         </div>
+
+                        <div class="modal fade" id="editArticleModal" tabindex="-1" aria-labelledby="editArticleModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="editArticleModalLabel">Sửa thông tin bài viết</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form id="editArticleForm" method="POST" enctype="multipart/form-data">
+                                            @csrf
+                                            @method('PUT')
+                                            <div class="row g-3">
+                                                <div class="col-md-8">
+                                                    <label for="edit_article_title" class="form-label">Tiêu đề</label>
+                                                    <input type="text" id="edit_article_title" name="title" class="form-control" maxlength="200" required>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label for="edit_article_occasion" class="form-label">Dịp</label>
+                                                    <select id="edit_article_occasion" name="occasion_id" class="form-select">
+                                                        <option value="">Chọn dịp</option>
+                                                        @foreach ($occasions as $occasion)
+                                                            <option value="{{ $occasion->id }}">{{ $occasion->name }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label for="edit_article_description" class="form-label">Mô tả</label>
+                                                    <textarea id="edit_article_description" name="description" class="form-control" rows="4"></textarea>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label for="edit_article_categories" class="form-label">Danh mục liên quan</label>
+                                                    <select id="edit_article_categories" name="category_ids[]" class="form-select" multiple size="7">
+                                                        @foreach ($categories as $category)
+                                                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                    <div class="form-text">Giữ phím Ctrl để chọn nhiều danh mục.</div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label for="edit_article_products" class="form-label">Sản phẩm liên quan</label>
+                                                    <select id="edit_article_products" name="product_ids[]" class="form-select" multiple size="7">
+                                                        @foreach ($products as $product)
+                                                            <option value="{{ $product->id }}">{{ $product->name }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                    <div class="form-text">Giữ phím Ctrl để chọn nhiều sản phẩm.</div>
+                                                </div>
+                                                <div class="col-md-7">
+                                                    <label for="edit_article_images" class="form-label">Ảnh bài viết (tối đa 3 ảnh)</label>
+                                                    <input type="file" id="edit_article_images" name="images[]" class="form-control" multiple accept="image/*">
+                                                    <div class="form-text">Để trống để giữ ảnh hiện tại; tải ảnh mới sẽ thay ảnh cũ.</div>
+                                                </div>
+                                                <div class="col-md-5 d-flex align-items-end">
+                                                    <div class="form-check mb-2">
+                                                        <input type="checkbox" class="form-check-input" id="edit_article_status" name="status" value="1">
+                                                        <label class="form-check-label" for="edit_article_status">Hiển thị</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12 d-flex justify-content-end">
+                                                    <button type="submit" class="btn btn-primary">Lưu bài viết</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="card-title fw-semibold mb-4">Them bai viet moi</h5>
+                        <h5 class="card-title fw-semibold mb-4">Thêm bài viết mới</h5>
                         <form method="POST" action="{{ route('article.store') }}" enctype="multipart/form-data">
                             @csrf
                             <div class="mb-3">
-                                <label for="title" class="form-label">Tieu de</label>
+                                <label for="title" class="form-label">Tiêu đề</label>
                                 <input type="text" class="form-control" id="title" name="title" value="{{ old('title') }}" maxlength="200" required>
                             </div>
 
                             <div class="mb-3">
-                                <label for="description" class="form-label">Mo ta</label>
+                                <label for="description" class="form-label">Mô tả</label>
                                 <textarea name="description" id="description" class="form-control" rows="4">{{ old('description') }}</textarea>
                             </div>
 
                             <div class="mb-3">
-                                <label for="category_ids" class="form-label">Danh muc lien quan (co the chon nhieu)</label>
+                                <label for="category_ids" class="form-label">Danh mục liên quan (có thể chọn nhiều)</label>
                                 <select name="category_ids[]" id="category_ids" class="form-select" multiple size="5">
                                     @foreach ($categories as $category)
                                         <option value="{{ $category->id }}" {{ in_array((string) $category->id, old('category_ids', []), true) ? 'selected' : '' }}>
@@ -247,7 +278,7 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="product_ids" class="form-label">San pham lien quan (co the chon nhieu)</label>
+                                <label for="product_ids" class="form-label">Sản phẩm liên quan (có thể chọn nhiều)</label>
                                 <select name="product_ids[]" id="product_ids" class="form-select" multiple size="5">
                                     @foreach ($products as $product)
                                         <option value="{{ $product->id }}" {{ in_array((string) $product->id, old('product_ids', []), true) ? 'selected' : '' }}>
@@ -258,9 +289,9 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="occasion_id" class="form-label">Dip</label>
+                                <label for="occasion_id" class="form-label">Dịp</label>
                                 <select name="occasion_id" id="occasion_id" class="form-select">
-                                    <option value="">Chon dip</option>
+                                    <option value="">Chọn dịp</option>
                                     @foreach ($occasions as $occasion)
                                         <option value="{{ $occasion->id }}" {{ old('occasion_id') == $occasion->id ? 'selected' : '' }}>
                                             {{ $occasion->name }}
@@ -270,16 +301,16 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="images" class="form-label">Anh bai viet (toi da 3 anh)</label>
+                                <label for="images" class="form-label">Ảnh bài viết (tối đa 3 ảnh)</label>
                                 <input type="file" class="form-control" id="images" name="images[]" multiple accept="image/*">
                             </div>
 
                             <div class="mb-3 form-check">
                                 <input type="checkbox" class="form-check-input" id="status" name="status" value="1" {{ old('status') ? 'checked' : '' }}>
-                                <label class="form-check-label" for="status">Hien thi</label>
+                                <label class="form-check-label" for="status">Hiển thị</label>
                             </div>
 
-                            <button type="submit" class="btn btn-primary">Luu bai viet</button>
+                            <button type="submit" class="btn btn-primary">Lưu bài viết</button>
                         </form>
                     </div>
                 </div>
@@ -287,4 +318,30 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('editArticleModal');
+        const form = document.getElementById('editArticleForm');
+
+        modal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            form.action = button.dataset.updateUrl;
+            form.elements.title.value = button.dataset.title || '';
+            form.elements.description.value = button.dataset.description || '';
+            form.elements.occasion_id.value = button.dataset.occasionId || '';
+            form.elements.status.checked = button.dataset.status === '1';
+
+            const selectedCategoryIds = (button.dataset.categoryIds || '').split(',').filter(Boolean);
+            const selectedProductIds = (button.dataset.productIds || '').split(',').filter(Boolean);
+
+            Array.from(form.elements['category_ids[]'].options).forEach(function (option) {
+                option.selected = selectedCategoryIds.includes(option.value);
+            });
+            Array.from(form.elements['product_ids[]'].options).forEach(function (option) {
+                option.selected = selectedProductIds.includes(option.value);
+            });
+        });
+    });
+</script>
 @endsection

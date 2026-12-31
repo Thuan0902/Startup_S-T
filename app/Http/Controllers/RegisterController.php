@@ -23,19 +23,15 @@ class RegisterController extends Controller
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
-        $isFirstAdmin = ! User::where('role', 'admin')->exists();
-
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => $isFirstAdmin ? 'admin' : 'user',
+            'role' => 'user',
         ]);
 
         Auth::login($user);
 
-        return $user->isAdmin()
-            ? redirect()->route('admin')->with('success', 'Account created. You are logged in as admin.')
-            : redirect()->route('home')->with('success', 'Account created successfully.');
+        return redirect()->route('home')->with('success', 'Đã tạo tài khoản thành công.');
     }
 }

@@ -10,13 +10,13 @@
     <meta name="keywords" content="">
 
     <!-- Favicons -->
-    <link href="{{ asset('assets/img/favicon.png') }}" rel="icon">
+    <link href="{{ asset('favicon.ico') }}" rel="icon" type="image/x-icon">
     <link href="{{ asset('assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com" rel="preconnect">
     <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lato:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 
     <!-- Vendor CSS Files -->
     <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
@@ -27,11 +27,8 @@
 
     <!-- Main CSS File -->
     <link href="{{ asset('assets/css/main.css') }}" rel="stylesheet">
-    <!--Font google -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sekuya&display=swap" rel="stylesheet">
+    <link href="{{ asset('assets/css/red-theme.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/affiliate-color-system.css') }}" rel="stylesheet">
     <style>
         .header .header-search {
             flex: 1 1 360px;
@@ -94,6 +91,85 @@
             height: 22px;
             object-fit: contain;
             display: block;
+        }
+
+        .nav-account {
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+        }
+
+        .nav-account-toggle {
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            border: 2px solid rgba(220, 53, 69, 0.35);
+            border-radius: 50%;
+            background: #fff;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .nav-account-toggle:hover,
+        .nav-account-toggle:focus {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12);
+        }
+
+        .nav-account-toggle::after {
+            display: none;
+        }
+
+        .nav-account-toggle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .nav-account-initial {
+            width: 100%;
+            height: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #dc3545;
+            color: #fff;
+            font-size: 17px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .nav-account-dropdown {
+            min-width: 190px;
+            padding: 8px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(31, 41, 55, 0.16);
+        }
+
+        .nav-account-dropdown .dropdown-item {
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .nav-account-dropdown .dropdown-item:hover,
+        .nav-account-dropdown .dropdown-item:focus {
+            background: #fff1f2;
+            color: #b91c1c;
+        }
+
+        .nav-account-dropdown .dropdown-item.logout {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            text-align: left;
         }
 
         .footer {
@@ -229,6 +305,19 @@
             .header .container-fluid {
                 flex-wrap: wrap;
             }
+
+            .navmenu .nav-account {
+                display: block;
+                padding: 10px 20px;
+            }
+
+            .navmenu .nav-account-dropdown {
+                position: static !important;
+                width: 100%;
+                margin-top: 8px;
+                transform: none !important;
+                box-shadow: none;
+            }
         }
     </style>
     <!-- =======================================================
@@ -247,7 +336,7 @@
 
             <a href="/" class="logo d-flex align-items-center">
                 <!-- Uncomment the line below if you also wish to use an image logo -->
-                <img src="{{ !empty($sitePageContent['site_logo']) ? asset('storage/' . $sitePageContent['site_logo']) : asset('assets/img/logo.png') }}" alt="Logo">
+                <img src="{{ asset('favicon.ico') }}" alt="Wishlish" width="56" height="56">
             </a>
 
             <div class="header-search">
@@ -262,23 +351,35 @@
             <nav id="navmenu" class="navmenu">
                 <ul>
                     <li><a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">{{ $sitePageContent['nav_home'] ?? 'Trang Chủ' }}</a></li>
-                    <li><a href="{{ url('services') }}" class="{{ request()->routeIs('services') ? 'active' : '' }}">{{ $sitePageContent['nav_services'] ?? 'Danh Sách Mong Muốn' }}</a></li>
+                    <li><a href="{{ url('services') }}" class="{{ request()->routeIs('services') ? 'active' : '' }}">{{ $sitePageContent['nav_services'] ?? 'Dịch Vụ' }}</a></li>
                     <li><a href="{{ url('team') }}" class="{{ request()->routeIs('team') ? 'active' : '' }}">{{ $sitePageContent['nav_team'] ?? 'Cảm Hứng' }}</a></li>
                     <li><a href="{{ url('blog') }}" class="{{ request()->routeIs('blog') ? 'active' : '' }}">{{ $sitePageContent['nav_blog'] ?? 'Bài Viết' }}</a></li>
                     <li><a href="{{ route('occasions') }}" class="{{ request()->routeIs('occasions') ? 'active' : '' }}">{{ $sitePageContent['nav_occasions'] ?? 'Dịp Trong Năm' }}</a></li>
                     <li><a href="{{ url('portfolio') }}" class="{{ request()->routeIs('portfolio') ? 'active' : '' }}">{{ $sitePageContent['nav_portfolio'] ?? 'Hoạt Động' }}</a></li>
 
                     @auth
-                    @if (auth()->user()->isAdmin())
-                    <li><a href="{{ route('admin') }}">Admin</a></li>
-                    @endif
-                    <li>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="logout-icon-button" title="Đăng xuất" aria-label="Đăng xuất">
-                                <img src="{{ asset('icon/session_exit_sign_out_log_logout_ecommerce_icon_224958.png') }}" alt="Đăng xuất">
-                            </button>
-                        </form>
+                    <li class="nav-account dropdown">
+                        <button type="button"
+                                class="nav-account-toggle dropdown-toggle"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                title="{{ auth()->user()->name }}"
+                                aria-label="Menu tài khoản của {{ auth()->user()->name }}">
+                            @if(auth()->user()->avatar_url)
+                                <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}">
+                            @else
+                                <span class="nav-account-initial">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name, 0, 1)) }}</span>
+                            @endif
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end nav-account-dropdown">
+                            @if(auth()->user()->isAdmin())
+                                <a class="dropdown-item" href="{{ route('admin') }}">Vào hệ quản trị Admin</a>
+                            @endif
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="dropdown-item logout">Đăng xuất</button>
+                            </form>
+                        </div>
                     </li>
                     @else
                     <li><a href="{{ route('login') }}">Đăng Nhập</a></li>

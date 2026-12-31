@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Register</title>
-    <link rel="shortcut icon" type="image/png" href="{{ asset('frontend/Admin/images/logos/favicon.png') }}" />
+    <title>Đăng ký tài khoản</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" />
     <link rel="stylesheet" href="{{ asset('frontend/Admin/css/styles.min.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/css/affiliate-color-system.css') }}" />
 </head>
 
 <body>
@@ -19,9 +20,9 @@
                         <div class="card mb-0">
                             <div class="card-body">
                                 <a href="{{ route('home') }}" class="text-nowrap logo-img text-center d-block py-3 w-100">
-                                    <img src="{{ asset('frontend/Admin/images/logos/logo.svg') }}" alt="logo">
+                                    <img src="{{ asset('favicon.ico') }}" alt="Wishlish" width="64" height="64" style="object-fit: contain;">
                                 </a>
-                                <p class="text-center">Tao tai khoan moi</p>
+                                <p class="text-center">Tạo tài khoản mới</p>
 
                                 @if ($errors->any())
                                     <div class="alert alert-danger">
@@ -36,25 +37,25 @@
                                 <form method="POST" action="{{ route('register.store') }}">
                                     @csrf
                                     <div class="mb-3">
-                                        <label for="name" class="form-label">Name</label>
+                                        <label for="name" class="form-label">Họ tên</label>
                                         <input type="text" class="form-control" id="name" name="name" value="{{ old('name') }}" required>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="email" class="form-label">Email Address</label>
+                                        <label for="email" class="form-label">Địa chỉ email</label>
                                         <input type="email" class="form-control" id="email" name="email" value="{{ old('email') }}" required>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="password" class="form-label">Password</label>
+                                        <label for="password" class="form-label">Mật khẩu</label>
                                         <input type="password" class="form-control" id="password" name="password" required>
                                     </div>
                                     <div class="mb-4">
-                                        <label for="password_confirmation" class="form-label">Confirm Password</label>
+                                        <label for="password_confirmation" class="form-label">Xác nhận mật khẩu</label>
                                         <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" required>
                                     </div>
-                                    <button type="submit" class="btn btn-primary w-100 py-8 fs-4 mb-4 rounded-2">Sign Up</button>
+                                    <button type="submit" class="btn btn-primary w-100 py-8 fs-4 mb-4 rounded-2">Đăng ký</button>
                                     <div class="d-flex align-items-center justify-content-center">
-                                        <p class="fs-4 mb-0 fw-bold">Da co tai khoan?</p>
-                                        <a class="text-primary fw-bold ms-2" href="{{ route('login') }}">Dang nhap</a>
+                                        <p class="fs-4 mb-0 fw-bold">Đã có tài khoản?</p>
+                                        <a class="text-primary fw-bold ms-2" href="{{ route('login') }}">Đăng nhập</a>
                                     </div>
                                 </form>
                             </div>

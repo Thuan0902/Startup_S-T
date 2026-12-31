@@ -24,7 +24,7 @@ class UsersController extends Controller
                         ->orWhere('email', 'like', "%{$search}%");
                 });
             })
-            ->when(in_array($role, ['admin', 'user'], true), function ($query) use ($role) {
+            ->when(in_array($role, ['admin', 'content_creator', 'user'], true), function ($query) use ($role) {
                 $query->where('role', $role);
             })
             ->orderBy('id')
@@ -44,18 +44,18 @@ class UsersController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'role' => ['required', Rule::in(['admin', 'user'])],
+            'role' => ['required', Rule::in(['admin', 'content_creator', 'user'])],
             'password' => ['nullable', 'confirmed', Password::min(8)],
         ]);
 
         if ($user->id === Auth::id() && $validated['role'] !== 'admin') {
-            return redirect()->route('users')->with('error', 'You cannot remove your own admin role.');
+            return redirect()->route('users')->with('error', 'Bạn không thể tự hạ quyền quản trị viên của mình.');
         }
 
         if ($user->role === 'admin' && $validated['role'] !== 'admin') {
             $adminCount = User::where('role', 'admin')->count();
             if ($adminCount <= 1) {
-                return redirect()->route('users')->with('error', 'System must have at least one admin account.');
+                return redirect()->route('users')->with('error', 'Hệ thống phải có ít nhất một tài khoản quản trị viên.');
             }
         }
 
@@ -78,23 +78,23 @@ class UsersController extends Controller
                 'action' => 'role_changed',
                 'old_role' => $oldRole,
                 'new_role' => $user->role,
-                'note' => 'Role updated in admin users page.',
+                'note' => 'Vai trò được cập nhật trong trang quản lý người dùng.',
             ]);
         }
 
-        return redirect()->route('users')->with('success', 'User updated successfully.');
+        return redirect()->route('users')->with('success', 'Đã cập nhật tài khoản người dùng.');
     }
 
     public function destroy(User $user)
     {
         if ($user->id === Auth::id()) {
-            return redirect()->route('users')->with('error', 'You cannot delete your own account while logged in.');
+            return redirect()->route('users')->with('error', 'Bạn không thể xóa tài khoản đang đăng nhập.');
         }
 
         if ($user->role === 'admin') {
             $adminCount = User::where('role', 'admin')->count();
             if ($adminCount <= 1) {
-                return redirect()->route('users')->with('error', 'Cannot delete the last admin account.');
+                return redirect()->route('users')->with('error', 'Không thể xóa tài khoản quản trị viên cuối cùng.');
             }
         }
 
@@ -109,28 +109,34 @@ class UsersController extends Controller
             'action' => 'user_deleted',
             'old_role' => $deletedRole,
             'new_role' => null,
-            'note' => "Deleted user id {$deletedUserId}.",
+            'note' => "Đã xóa người dùng có mã {$deletedUserId}.",
         ]);
 
-        return redirect()->route('users')->with('success', 'User deleted successfully.');
+        return redirect()->route('users')->with('success', 'Đã xóa tài khoản người dùng.');
     }
 
     public function toggleVip(User $user)
     {
         if ($user->is_vip) {
-            // Remove VIP status
+            $hasPaidSubscription = $user->postingSubscriptions()
+                ->where('status', 'active')
+                ->where('ends_at', '>', now())
+                ->whereIn('plan_code', ['pro', 'plus'])
+                ->exists();
+
             $user->update([
                 'is_vip' => false,
                 'vip_expires_at' => null,
+                'role' => $hasPaidSubscription ? 'content_creator' : 'user',
             ]);
-            $message = 'Đã hủy VIP cho user ' . $user->name;
+            $message = 'Đã hủy VIP cho người dùng ' . $user->name;
         } else {
-            // Add VIP status (30 days from now)
             $user->update([
                 'is_vip' => true,
                 'vip_expires_at' => now()->addDays(30),
+                'role' => $user->role === 'admin' ? 'admin' : 'content_creator',
             ]);
-            $message = 'Đã cấp VIP 30 ngày cho user ' . $user->name;
+            $message = 'Đã cấp VIP 30 ngày cho người dùng ' . $user->name;
         }
 
         return redirect()->back()->with('success', $message);

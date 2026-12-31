@@ -17,11 +17,22 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next)
     {
-        if (! Auth::check()) {
+        $user = $request->user();
+        $expectsJson = $request->expectsJson() || $request->is('api/*');
+
+        if (! $user) {
+            if ($expectsJson) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
+
             return redirect()->route('login');
         }
 
-        if (Auth::user()->role !== 'admin') {
+        if ($user->role !== 'admin') {
+            if ($expectsJson) {
+                return response()->json(['message' => 'Forbidden.'], 403);
+            }
+
             return redirect()->route('home')->with('error', 'You do not have permission to access admin pages.');
         }
 

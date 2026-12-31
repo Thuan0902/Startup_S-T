@@ -26,7 +26,7 @@ class LoginController extends Controller
 
         if (! Auth::attempt($credentials, $remember)) {
             return back()
-                ->withErrors(['email' => 'Invalid email or password.'])
+                ->withErrors(['email' => 'Địa chỉ email hoặc mật khẩu không chính xác.'])
                 ->onlyInput('email');
         }
 
@@ -44,7 +44,7 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('success', 'Logged out successfully.');
+        return redirect()->route('login')->with('success', 'Đã đăng xuất thành công.');
     }
 
     public function redirectToGoogle()
@@ -89,7 +89,9 @@ class LoginController extends Controller
                 : redirect()->route('home');
                 
         } catch (\Exception $e) {
-            return redirect()->route('login')->with('error', 'Đăng nhập Google thất bại: ' . $e->getMessage());
+            report($e);
+
+            return redirect()->route('login')->with('error', 'Đăng nhập Google thất bại. Vui lòng thử lại.');
         }
     }
 }

@@ -54,13 +54,13 @@
                         </script>
                         <div class="swiper-wrapper">
                             <div class="swiper-slide">
-                                <img src="{{ !empty($pageContent['hero_slide_1']) ? asset('storage/' . $pageContent['hero_slide_1']) : asset('assets/img/img_h_6.jpg') }}" alt="Image" class="img-fluid">
+                                <img src="{{ !empty($pageContent['hero_slide_1']) ? asset('storage/' . $pageContent['hero_slide_1']) : asset('assets/img/img_h_6.jpg') }}" alt="Image" class="img-fluid" fetchpriority="high" decoding="async">
                             </div>
                             <div class="swiper-slide">
-                                <img src="{{ !empty($pageContent['hero_slide_2']) ? asset('storage/' . $pageContent['hero_slide_2']) : asset('assets/img/img_h_7.jpg') }}" alt="Image" class="img-fluid">
+                                <img src="{{ !empty($pageContent['hero_slide_2']) ? asset('storage/' . $pageContent['hero_slide_2']) : asset('assets/img/img_h_7.jpg') }}" alt="Image" class="img-fluid" loading="lazy" decoding="async">
                             </div>
                             <div class="swiper-slide">
-                                <img src="{{ !empty($pageContent['hero_slide_3']) ? asset('storage/' . $pageContent['hero_slide_3']) : asset('assets/img/img_h_8.jpg') }}" alt="Image" class="img-fluid">
+                                <img src="{{ !empty($pageContent['hero_slide_3']) ? asset('storage/' . $pageContent['hero_slide_3']) : asset('assets/img/img_h_8.jpg') }}" alt="Image" class="img-fluid" loading="lazy" decoding="async">
                             </div>
                         </div>
                         <div class="swiper-pagination"></div>
@@ -179,7 +179,7 @@
                         </script>
                         <div class="swiper-wrapper">
                             <div class="swiper-slide">
-                                <img src="{{ !empty($pageContent['tabs_slide_1']) ? asset('storage/' . $pageContent['tabs_slide_1']) : asset('assets/img/img_h_1.jpg') }}" alt="Image" class="img-fluid">
+                                <img src="{{ !empty($pageContent['tabs_slide_1']) ? asset('storage/' . $pageContent['tabs_slide_1']) : asset('assets/img/img_h_1.jpg') }}" alt="Image" class="img-fluid" loading="lazy" decoding="async">
                                 <!-- <div class="p-4">
                                     <h3 class="text-black h5 mb-3">Modern and clean design</h3>
                                     <div class="row">
@@ -208,13 +208,13 @@
                                 </div> -->
                             </div>
                             <div class="swiper-slide">
-                                <img src="{{ !empty($pageContent['tabs_slide_2']) ? asset('storage/' . $pageContent['tabs_slide_2']) : asset('assets/img/img_h_2.jpg') }}" alt="Image" class="img-fluid">
+                                <img src="{{ !empty($pageContent['tabs_slide_2']) ? asset('storage/' . $pageContent['tabs_slide_2']) : asset('assets/img/img_h_2.jpg') }}" alt="Image" class="img-fluid" loading="lazy" decoding="async">
                             </div>
                             <div class="swiper-slide">
-                                <img src="{{ !empty($pageContent['tabs_slide_3']) ? asset('storage/' . $pageContent['tabs_slide_3']) : asset('assets/img/img_h_3.jpg') }}" alt="Image" class="img-fluid">
+                                <img src="{{ !empty($pageContent['tabs_slide_3']) ? asset('storage/' . $pageContent['tabs_slide_3']) : asset('assets/img/img_h_3.jpg') }}" alt="Image" class="img-fluid" loading="lazy" decoding="async">
                             </div>
                             <div class="swiper-slide">
-                                <img src="{{ !empty($pageContent['tabs_slide_4']) ? asset('storage/' . $pageContent['tabs_slide_4']) : asset('assets/img/img_h_4.jpg') }}" alt="Image" class="img-fluid">
+                                <img src="{{ !empty($pageContent['tabs_slide_4']) ? asset('storage/' . $pageContent['tabs_slide_4']) : asset('assets/img/img_h_4.jpg') }}" alt="Image" class="img-fluid" loading="lazy" decoding="async">
                             </div>
                         </div>
                     </div>
@@ -234,7 +234,7 @@
 
                 <div class="col-lg-5">
                     <div class="images-overlap">
-                        <img src="{{ !empty($pageContent['stats_image']) ? asset('storage/' . $pageContent['stats_image']) : asset('assets/img/img_v_1.jpg') }}" alt="student" class="img-fluid img-1" data-aos="fade-up">
+                        <img src="{{ !empty($pageContent['stats_image']) ? asset('storage/' . $pageContent['stats_image']) : asset('assets/img/img_v_1.jpg') }}" alt="student" class="img-fluid img-1" data-aos="fade-up" loading="lazy" decoding="async">
                     </div>
                 </div>
 
@@ -366,11 +366,10 @@
                 @php
                 $thumb = $article->images->first() ? asset('storage/' . $article->images->first()->image_path) : asset('assets/img/img_h_4.jpg');
                 $categoryName = $article->category?->name ?? 'Bài viết';
-                $authorName = $article->user?->name ?? 'AGIFT';
                 @endphp
                 <div class="col-md-6 col-lg-4">
                     <div class="post-entry" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 + 100 }}">
-                        <a href="{{ route('article.show', $article) }}" class="thumb d-block"><img src="{{ $thumb }}" alt="{{ $article->title }}" class="img-fluid rounded"></a>
+                        <a href="{{ route('article.show', $article) }}" class="thumb d-block"><img src="{{ $thumb }}" alt="{{ $article->title }}" class="img-fluid rounded" loading="lazy" decoding="async"></a>
 
                         <div class="post-content">
                             <div class="meta">
@@ -382,15 +381,7 @@
                                 {{ \Illuminate\Support\Str::limit($article->description, 110, '...') }}
                             </p>
 
-                            <div class="d-flex author align-items-center">
-                                <div class="pic">
-                                    <img src="assets/img/team/team-3.jpg" alt="Image" class="img-fluid rounded-circle">
-                                </div>
-                                <div class="author-name">
-                                    <strong class="d-block">{{ $authorName }}</strong>
-                                    <span class="">Lead Product Designer</span>
-                                </div>
-                            </div>
+                            @include('partials.article-author', ['article' => $article, 'compact' => true])
                         </div>
                     </div>
                 </div>
@@ -507,7 +498,7 @@
                             <div class="swiper-slide">
                                 <div class="testimonial mx-auto">
                                     <figure class="img-wrap">
-                                        <img src="assets/img/testimonials/testimonials-1.jpg" alt="Image" class="img-fluid">
+                                        <img src="assets/img/testimonials/testimonials-1.jpg" alt="Image" class="img-fluid" loading="lazy" decoding="async">
                                     </figure>
                                     <h3 class="name">Adam Aderson</h3>
                                     <blockquote>
@@ -522,7 +513,7 @@
                             <div class="swiper-slide">
                                 <div class="testimonial mx-auto">
                                     <figure class="img-wrap">
-                                        <img src="assets/img/testimonials/testimonials-2.jpg" alt="Image" class="img-fluid">
+                                        <img src="assets/img/testimonials/testimonials-2.jpg" alt="Image" class="img-fluid" loading="lazy" decoding="async">
                                     </figure>
                                     <h3 class="name">Lukas Devlin</h3>
                                     <blockquote>
@@ -537,7 +528,7 @@
                             <div class="swiper-slide">
                                 <div class="testimonial mx-auto">
                                     <figure class="img-wrap">
-                                        <img src="assets/img/testimonials/testimonials-3.jpg" alt="Image" class="img-fluid">
+                                        <img src="assets/img/testimonials/testimonials-3.jpg" alt="Image" class="img-fluid" loading="lazy" decoding="async">
                                     </figure>
                                     <h3 class="name">Kayla Bryant</h3>
                                     <blockquote>

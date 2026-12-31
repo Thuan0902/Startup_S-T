@@ -387,7 +387,6 @@
                         <div class="blog-hero-body">
                             <h2>{{ $featured->title }}</h2>
                             <p>{{ \Illuminate\Support\Str::limit($featured->description, 180, '...') }}</p>
-
                         </div>
                     </a>
                 </div>
@@ -468,6 +467,7 @@
                             <div class="tag">{{ $article->category?->name ?? 'Sản phẩm' }}</div>
                             <h3><a href="{{ route('article.show', $article) }}" class="text-dark text-decoration-none">{{ \Illuminate\Support\Str::limit($article->title, 62) }}</a></h3>
                             <p>{{ \Illuminate\Support\Str::limit($article->description, 110, '...') }}</p>
+                            @include('partials.favorite-button', ['favoriteType' => 'article', 'favoriteItem' => $article, 'favoriteFullWidth' => true])
                         </div>
                     </article>
                 </div>

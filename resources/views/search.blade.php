@@ -43,7 +43,7 @@
     }
 
     .search-card {
-        height: 100%;
+        flex: 1 0 auto;
         border: 1px solid #edeff2;
         border-radius: 18px;
         overflow: hidden;
@@ -59,15 +59,24 @@
         box-shadow: 0 16px 30px rgba(12, 21, 36, 0.08);
     }
 
+    .search-results-row > .col {
+        display: flex;
+        flex-direction: column;
+    }
+
     .search-card img {
         width: 100%;
-        height: 170px;
-        object-fit: cover;
+        height: 190px;
+        object-fit: contain;
+        background: #fafafa;
         display: block;
         border-bottom: 1px solid #f1f3f5;
     }
 
     .search-card-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
         padding: 14px;
     }
 
@@ -84,12 +93,28 @@
         font-size: 14px;
         line-height: 1.45;
         margin-bottom: 12px;
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
     }
 
     .search-meta {
         color: #dc3545;
         font-size: 13px;
         font-weight: 700;
+    }
+
+    .search-card-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .search-card-actions .btn {
+        width: 100%;
+        margin-top: 0 !important;
     }
 
     .occasion-chip {
@@ -134,19 +159,24 @@
                 <div class="search-section-title">
                     <h2>Sản phẩm</h2>
                 </div>
-                <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+                <div class="row search-results-row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
                     @foreach($products as $product)
                         <div class="col">
-                            <a class="search-card" href="{{ $product->affiliate_link ?: route('team', ['occasion' => $product->occasion_id]) }}" target="{{ $product->affiliate_link ? '_blank' : '_self' }}">
+                            <a class="search-card" href="{{ $product->display_affiliate_url ?: route('team', ['occasion' => $product->occasion_id]) }}" target="{{ $product->display_affiliate_url ? '_blank' : '_self' }}">
                                 <img src="{{ $product->image ? asset('storage/' . $product->image) : asset('assets/img/img_h_2.jpg') }}" alt="{{ $product->name }}">
                                 <div class="search-card-body">
                                     <h3>{{ \Illuminate\Support\Str::limit($product->name, 45) }}</h3>
                                     <p>{{ \Illuminate\Support\Str::limit($product->description ?: $product->advantages ?: 'Sản phẩm chất lượng cao', 70) }}</p>
+                                    @include('partials.marketplace-offers', ['product' => $product, 'showOfferLinks' => false])
                                     <div class="search-meta">
-                                        {{ $product->price !== null ? number_format((float) $product->price * 1000, 0, ',', '.') . ' đ' : 'Liên hệ' }}
+                                        {{ $product->price !== null ? number_format((float) $product->price, 0, ',', '.') . ' đ' : 'Liên hệ' }}
                                     </div>
                                 </div>
                             </a>
+                            <div class="search-card-actions">
+                                <a href="{{ route('product.show', $product) }}" class="btn btn-sm btn-outline-primary">Đánh giá sản phẩm</a>
+                                @include('partials.favorite-button', ['favoriteType' => 'product', 'favoriteItem' => $product, 'favoriteFullWidth' => true])
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -158,7 +188,7 @@
                 <div class="search-section-title">
                     <h2>Bài viết</h2>
                 </div>
-                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
+                <div class="row search-results-row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
                     @foreach($articles as $article)
                         @php
                             $articleImage = $article->images->first()?->image_path;
@@ -169,9 +199,13 @@
                                 <div class="search-card-body">
                                     <h3>{{ \Illuminate\Support\Str::limit($article->title, 45) }}</h3>
                                     <p>{{ \Illuminate\Support\Str::limit($article->description ?: 'Bài viết đang được cập nhật nội dung.', 78) }}</p>
+                                    @include('partials.article-author', ['article' => $article, 'compact' => true])
                                     <div class="search-meta">{{ $article->category?->name ?? $article->occasion?->name ?? 'Bài viết' }}</div>
                                 </div>
                             </a>
+                            <div class="search-card-actions">
+                                @include('partials.favorite-button', ['favoriteType' => 'article', 'favoriteItem' => $article, 'favoriteFullWidth' => true])
+                            </div>
                         </div>
                     @endforeach
                 </div>

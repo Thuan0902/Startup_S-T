@@ -16,7 +16,7 @@ class BlogController extends Controller
             ->orderBy('id', 'asc')
             ->get();
 
-        $articles = Article::with(['category', 'categories', 'images'])
+        $articles = Article::with(['category', 'categories', 'images', 'user'])
             ->where('status', 1)
             ->where('approval_status', 'approved')
             ->when($categoryFilter, function ($query) use ($categoryFilter) {

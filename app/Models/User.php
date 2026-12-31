@@ -37,6 +37,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'favorite_share_token',
     ];
 
     /**
@@ -55,9 +56,27 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function isContentCreator(): bool
+    {
+        return $this->role === 'content_creator';
+    }
+
     public function isVip(): bool
     {
         return $this->is_vip && $this->vip_expires_at && $this->vip_expires_at->isFuture();
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+
+        if (filter_var($this->avatar, FILTER_VALIDATE_URL) && parse_url($this->avatar, PHP_URL_SCHEME) === 'https') {
+            return $this->avatar;
+        }
+
+        return asset('storage/'.$this->avatar);
     }
 
     public function articles()
@@ -68,5 +87,25 @@ class User extends Authenticatable
     public function products()
     {
         return $this->hasMany(Product::class);
+    }
+
+    public function postingSubscriptions()
+    {
+        return $this->hasMany(PostingSubscription::class);
+    }
+
+    public function paymentOrders()
+    {
+        return $this->hasMany(PaymentOrder::class);
+    }
+
+    public function articlePostUsages()
+    {
+        return $this->hasMany(ArticlePostUsage::class);
+    }
+
+    public function favorites()
+    {
+        return $this->hasMany(Favorite::class);
     }
 }

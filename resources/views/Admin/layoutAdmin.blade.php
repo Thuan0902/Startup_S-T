@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>ADMIN WEB AFL</title>
-    <link rel="shortcut icon" type="image/png" href="{{ asset('frontend/Admin/images/logos/favicon.png') }}" />
+    <title>Quản trị hệ thống</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" />
     <link rel="stylesheet" href="{{ asset('frontend/Admin/css/styles.min.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/css/red-theme.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/css/affiliate-color-system.css') }}" />
 </head>
 
 <body>
@@ -22,7 +24,7 @@
             <div>
                 <div class="brand-logo d-flex align-items-center justify-content-between">
                     <a href="{{ route('home') }}" aria-expanded="false" class="text-nowrap logo-img">
-                        <img src="{{ asset('frontend/Admin/images/logos/logo.svg') }}" alt="" />
+                        <img src="{{ asset('favicon.ico') }}" alt="Wishlish" width="40" height="40" style="object-fit: contain;" />
                     </a>
                     <div class="close-btn d-xl-none d-block sidebartoggler cursor-pointer" id="sidebarCollapse">
                         <i class="ti ti-x fs-6"></i>
@@ -58,14 +60,22 @@
                         </li>
                         <li class="sidebar-item">
                             <a class="sidebar-link justify-content-between"
-                                href="#" aria-expanded="false">
+                                href="{{ route('admin.payment-orders') }}" aria-expanded="false">
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="d-flex">
                                         <i class="ti ti-shopping-cart"></i>
                                     </span>
-                                    <span class="hide-menu">Đơn hàng</span>
+                                    <span class="hide-menu">Thanh toán gói</span>
                                 </div>
 
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a class="sidebar-link justify-content-between" href="{{ route('admin.payment-settings') }}" aria-expanded="false">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="d-flex"><i class="ti ti-building-bank"></i></span>
+                                    <span class="hide-menu">Tài khoản nhận VietQR</span>
+                                </div>
                             </a>
                         </li>
                         <li class="sidebar-item">
@@ -141,6 +151,28 @@
                                 </li>
                                 <li class="sidebar-item">
                                     <a class="sidebar-link justify-content-between"
+                                        href="{{ route('admin.price-sync') }}" aria-expanded="false">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="round-16 d-flex align-items-center justify-content-center">
+                                                <i class="ti ti-refresh"></i>
+                                            </div>
+                                            <span class="hide-menu">Đồng bộ giá sản phẩm</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a class="sidebar-link justify-content-between"
+                                        href="{{ route('admin.import') }}" aria-expanded="false">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="round-16 d-flex align-items-center justify-content-center">
+                                                <i class="ti ti-file-import"></i>
+                                            </div>
+                                            <span class="hide-menu">Nhập dữ liệu từ tài liệu</span>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li class="sidebar-item">
+                                    <a class="sidebar-link justify-content-between"
                                         href="{{ route('users') }}" aria-expanded="false">
                                         <div class="d-flex align-items-center gap-3">
                                             <div class="round-16 d-flex align-items-center justify-content-center">
@@ -152,39 +184,18 @@
                                     </a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a class="sidebar-link justify-content-between"
-                                        href="#">
-                                        <div class="d-flex align-items-center gap-3">
-                                            <div class="round-16 d-flex align-items-center justify-content-center">
-                                                <i class="ti ti-circle"></i>
-                                            </div>
-                                            <span class="hide-menu">Chưa biết </span>
-                                        </div>
-
+                                    <a class="sidebar-link" href="{{ route('admin.mongodb.reviews') }}">
+                                        <span class="hide-menu">Đánh giá MongoDB</span>
                                     </a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a class="sidebar-link justify-content-between"
-                                        href="#">
-                                        <div class="d-flex align-items-center gap-3">
-                                            <div class="round-16 d-flex align-items-center justify-content-center">
-                                                <i class="ti ti-circle"></i>
-                                            </div>
-                                            <span class="hide-menu">Portfolio</span>
-                                        </div>
-
+                                    <a class="sidebar-link" href="{{ route('admin.mongodb.comments') }}">
+                                        <span class="hide-menu">Bình luận MongoDB</span>
                                     </a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a class="sidebar-link justify-content-between"
-                                        href="#">
-                                        <div class="d-flex align-items-center gap-3">
-                                            <div class="round-16 d-flex align-items-center justify-content-center">
-                                                <i class="ti ti-circle"></i>
-                                            </div>
-                                            <span class="hide-menu">Pricing</span>
-                                        </div>
-
+                                    <a class="sidebar-link" href="{{ route('admin.mongodb.activities') }}">
+                                        <span class="hide-menu">Hoạt động MongoDB</span>
                                     </a>
                                 </li>
                             </ul>
@@ -1828,10 +1839,10 @@
                             <div class="dropdown-menu dropdown-menu-animate-up" aria-labelledby="drop1">
                                 <div class="message-body">
                                     <a href="javascript:void(0)" class="dropdown-item">
-                                        Item 1
+                                        Thông báo 1
                                     </a>
                                     <a href="javascript:void(0)" class="dropdown-item">
-                                        Item 2
+                                        Thông báo 2
                                     </a>
                                 </div>
                             </div>
@@ -1849,17 +1860,17 @@
                                     <div class="message-body">
                                         <a href="javascript:void(0)" class="d-flex align-items-center gap-2 dropdown-item">
                                             <i class="ti ti-user fs-6"></i>
-                                            <p class="mb-0 fs-3">My Profile</p>
+                                            <p class="mb-0 fs-3">Hồ sơ của tôi</p>
                                         </a>
                                         <a href="javascript:void(0)" class="d-flex align-items-center gap-2 dropdown-item">
                                             <i class="ti ti-mail fs-6"></i>
-                                            <p class="mb-0 fs-3">My Account</p>
+                                            <p class="mb-0 fs-3">Tài khoản của tôi</p>
                                         </a>
                                         <a href="javascript:void(0)" class="d-flex align-items-center gap-2 dropdown-item">
                                             <i class="ti ti-list-check fs-6"></i>
-                                            <p class="mb-0 fs-3">My Task</p>
+                                            <p class="mb-0 fs-3">Công việc của tôi</p>
                                         </a>
-                                        <a href="#" class="btn btn-outline-primary mx-3 mt-2 d-block" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
+                                        <a href="#" class="btn btn-outline-primary mx-3 mt-2 d-block" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Đăng xuất</a>
                                         <form id="logout-form" action="{{ url('/logout') }}" method="POST" style="display: none;">
                                             @csrf
                                         </form>

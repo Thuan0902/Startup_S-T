@@ -4,12 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\ClickAnalytic;
-use App\Models\Comment;
+use App\Models\Mongo\MongoComment;
 use App\Models\Product;
 use App\Models\PageContent;
+use App\Models\User;
 use App\Models\UserSession;
+use App\Services\ArticleProductTrackingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class AdminController extends Controller
 {
@@ -98,29 +102,41 @@ class AdminController extends Controller
             return $item['product'] !== null;
         });
 
-        // Lấy 10 phản hồi gần đây nhất
-        $recentComments = Comment::latest()
-            ->limit(10)
-            ->get()
-            ->map(function($comment) {
-                $data = [
-                    'comment' => $comment,
-                    'user_name' => $comment->user ? $comment->user->name : $comment->name,
-                    'user_email' => $comment->user ? $comment->user->email : $comment->email,
-                    'item_type' => $comment->commentable_type,
-                    'item_name' => null
+        // Lấy 10 bình luận bài viết gần đây nhất từ MongoDB (MongoComment)
+        $recentComments = collect();
+        $mongoCommentsUnavailable = false;
+
+        try {
+            $mongoPage = app(MongoComment::class)->page([], 1, 10);
+            $items = $mongoPage['items'] ?? [];
+            $userIds = collect($items)->pluck('user_id')->filter()->unique()->all();
+            $postIds = collect($items)->pluck('post_id')->filter()->unique()->all();
+
+            $users = $userIds === [] ? collect() : User::whereIn('id', $userIds)->get()->keyBy('id');
+            $articles = $postIds === [] ? collect() : Article::whereIn('id', $postIds)->get()->keyBy('id');
+
+            $recentComments = collect($items)->map(function (array $comment) use ($users, $articles) {
+                $user = $users->get($comment['user_id'] ?? null);
+                $article = $articles->get($comment['post_id'] ?? null);
+                $createdAt = $comment['created_at'] ?? null;
+
+                return [
+                    'content' => (string) ($comment['content'] ?? ''),
+                    'user_name' => $user ? $user->name : 'Người dùng #'.($comment['user_id'] ?? '?'),
+                    'user_email' => $user ? $user->email : '',
+                    'item_type' => 'article',
+                    'item_name' => $article ? $article->title : 'Bài viết (Đã xóa)',
+                    'created_at' => $createdAt instanceof \DateTimeInterface
+                        ? Carbon::instance($createdAt)
+                        : ($createdAt ? Carbon::parse($createdAt) : null),
                 ];
-
-                if ($comment->commentable_type === 'article') {
-                    $article = Article::find($comment->commentable_id);
-                    $data['item_name'] = $article ? $article->title : 'Bài viết (Đã xóa)';
-                } elseif ($comment->commentable_type === 'product') {
-                    $product = Product::find($comment->commentable_id);
-                    $data['item_name'] = $product ? $product->name : 'Sản phẩm (Đã xóa)';
-                }
-
-                return $data;
             });
+        } catch (\Throwable $e) {
+            $mongoCommentsUnavailable = true;
+            Log::warning('Unable to load recent MongoDB comments for admin dashboard.', [
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         return view('Admin.admin', compact(
             'latestArticles',
@@ -131,7 +147,8 @@ class AdminController extends Controller
             'weekStats',
             'threeDayStats',
             'topProductsList',
-            'recentComments'
+            'recentComments',
+            'mongoCommentsUnavailable'
         ));
     }
 
@@ -148,19 +165,28 @@ class AdminController extends Controller
         return view('Admin.content', compact('pages', 'pageContents'));
     }
 
-    public function approveArticle(Article $article)
+    public function approveArticle(Article $article, ArticleProductTrackingService $tracking)
     {
-        $article->update([
-            'approval_status' => 'approved',
-            'status' => 1
-        ]);
+        DB::transaction(function () use ($article, $tracking) {
+            $article->update([
+                'approval_status' => 'approved',
+                'status' => 1
+            ]);
+            $tracking->reconcileProducts($article->products()->pluck('products.id')->all());
+        });
 
         return redirect()->back()->with('success', 'Bài viết đã được duyệt.');
     }
 
-    public function rejectArticle(Article $article)
+    public function rejectArticle(Article $article, ArticleProductTrackingService $tracking)
     {
-        $article->update(['approval_status' => 'rejected']);
+        DB::transaction(function () use ($article, $tracking) {
+            $article->update([
+                'approval_status' => 'rejected',
+                'status' => 0,
+            ]);
+            $tracking->reconcileProducts($article->products()->pluck('products.id')->all());
+        });
 
         return redirect()->back()->with('success', 'Bài viết đã bị từ chối.');
     }
@@ -177,7 +203,10 @@ class AdminController extends Controller
 
     public function rejectProduct(Product $product)
     {
-        $product->update(['approval_status' => 'rejected']);
+        $product->update([
+            'approval_status' => 'rejected',
+            'status' => 0,
+        ]);
 
         return redirect()->back()->with('success', 'Sản phẩm đã bị từ chối.');
     }

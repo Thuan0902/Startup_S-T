@@ -312,21 +312,24 @@
             @forelse ($products as $product)
                 <div class="col">
                     <article class="product-card position-relative" data-aos="fade-up" data-aos-delay="150">
-                        <a href="{{ $product->affiliate_link ?: '#' }}" target="_blank" class="product-thumb d-block">
+                        <a href="{{ $product->display_affiliate_url ?: '#' }}" target="_blank" class="product-thumb d-block">
                             <img src="{{ $product->image ? asset('storage/' . $product->image) : asset('assets/img/img_h_2.jpg') }}" alt="{{ $product->name }}" class="img-fluid rounded-top">
                         </a>
                         <button type="button" class="product-add-button">+</button>
                         <div class="product-body">
-                            <h3 class="product-name"><a href="{{ $product->affiliate_link ?: '#' }}" target="_blank">{{ \Illuminate\Support\Str::limit($product->name, 35) }}</a></h3>
+                            <h3 class="product-name"><a href="{{ $product->display_affiliate_url ?: '#' }}" target="_blank">{{ \Illuminate\Support\Str::limit($product->name, 35) }}</a></h3>
                             <p class="product-desc">{{ \Illuminate\Support\Str::limit($product->description ?: $product->advantages ?: 'Sản phẩm chất lượng cao', 55, '...') }}</p>
                             <div class="d-flex align-items-center justify-content-between">
                                 <span class="product-price" style="font-size: 80%">
-                                    {{ $product->price !== null ? number_format((float) $product->price * 1000, 0, ',', '.') . ' đ' : 'Liên hệ' }}
+                                    {{ $product->price !== null ? number_format((float) $product->price, 0, ',', '.') . ' đ' : 'Liên hệ' }}
                                 </span>
                                 @if ($product->occasion)
                                     <span class="text-muted small">{{ $product->occasion->name }}</span>
                                 @endif
                             </div>
+                            @include('partials.marketplace-offers', ['product' => $product])
+                            <a href="{{ route('product.show', $product) }}" class="btn btn-sm btn-outline-primary mt-2">Đánh giá sản phẩm</a>
+                            @include('partials.favorite-button', ['favoriteType' => 'product', 'favoriteItem' => $product, 'favoriteFullWidth' => true])
                         </div>
                     </article>
                 </div>

@@ -393,6 +393,7 @@
                     <div class="article-body">
                         <span class="article-tag">{{ $article->occasion?->name ?? 'Dịp' }}</span>
                         <h3 class="article-name"><a href="{{ route('article.show', $article) }}" class="text-dark text-decoration-none">{{ \Illuminate\Support\Str::limit($article->title, 60) }}</a></h3>
+                        @include('partials.favorite-button', ['favoriteType' => 'article', 'favoriteItem' => $article, 'favoriteFullWidth' => true])
                         <p class="article-desc">{{ \Illuminate\Support\Str::limit($article->description, 95, '...') }}</p>
                         <div class="article-meta">
                             <span>{{ $article->category?->name ?? 'Danh mục' }}</span>
@@ -423,17 +424,20 @@
             @forelse($products as $product)
             <div class="col">
                 <article class="product-card h-100" data-aos="fade-up">
-                    <a href="{{ $product->affiliate_link ?: '#' }}" target="_blank" class="product-thumb d-block">
+                    <a href="{{ $product->display_affiliate_url ?: '#' }}" target="_blank" class="product-thumb d-block">
                         <img src="{{ $product->image ? asset('storage/' . $product->image) : asset('assets/img/img_h_2.jpg') }}" alt="{{ $product->name }}">
                     </a>
                     <div class="product-body">
                         <div class="product-category">{{ $product->category?->name ?? 'Danh mục' }}</div>
-                        <h3 class="product-name"><a href="{{ $product->affiliate_link ?: '#' }}" target="_blank">{{ \Illuminate\Support\Str::limit($product->name, 58) }}</a></h3>
+                        <h3 class="product-name"><a href="{{ $product->display_affiliate_url ?: '#' }}" target="_blank">{{ \Illuminate\Support\Str::limit($product->name, 58) }}</a></h3>
                         <p class="product-desc">{{ \Illuminate\Support\Str::limit($product->description ?: $product->advantages ?: 'Sản phẩm phù hợp mọi dịp.', 85, '...') }}</p>
+                        @include('partials.marketplace-offers', ['product' => $product])
                         <div class="product-meta">
-                            <span class="product-price">{{ $product->price !== null ? number_format((float) $product->price * 1000, 0, ',', '.') . ' đ' : 'Liên hệ' }}</span>
+                            <span class="product-price">{{ $product->price !== null ? number_format((float) $product->price, 0, ',', '.') . ' đ' : 'Liên hệ' }}</span>
                             <span class="text-muted" style="font-size:.85rem;">{{ $product->occasion?->name ?? 'Dịp' }}</span>
                         </div>
+                        <a href="{{ route('product.show', $product) }}" class="btn btn-sm btn-outline-primary mt-2 w-100">Đánh giá sản phẩm</a>
+                        @include('partials.favorite-button', ['favoriteType' => 'product', 'favoriteItem' => $product, 'favoriteFullWidth' => true])
                     </div>
                 </article>
             </div>

@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Occasion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Services\ArticleProductTrackingService;
 
 class ArticleController extends Controller
 {
@@ -54,15 +55,15 @@ class ArticleController extends Controller
         return view('Admin.article', compact('articles', 'categories', 'products', 'occasions', 'search', 'status', 'categoryFilter', 'productFilter', 'occasionFilter'));
     }
 
-    public function show(Article $article)
+    public function show(Article $article, \App\Services\PriceSyncStore $priceSyncStore)
     {
         if (! $article->status || $article->approval_status !== 'approved') {
             abort(404);
         }
 
-        $article->load(['category', 'images', 'occasion']);
+        $article->load(['category', 'images', 'occasion', 'user']);
 
-        $relatedArticles = Article::with(['category', 'images'])
+        $relatedArticles = Article::with(['category', 'images', 'user'])
             ->where('status', 1)
             ->where('id', '<>', $article->id)
             ->when($article->category_id, function ($query) use ($article) {
@@ -73,10 +74,14 @@ class ArticleController extends Controller
             ->get();
 
         $topProducts = $article->products()
-            ->with('category')
+            ->with(['category', 'marketplaceOffers'])
             ->get();
+        $priceHistories = [];
+        foreach ($topProducts as $product) {
+            $priceHistories[$product->id] = $priceSyncStore->histories(['product_id' => $product->id], 12);
+        }
 
-        return view('article', compact('article', 'relatedArticles', 'topProducts'));
+        return view('article', compact('article', 'relatedArticles', 'topProducts', 'priceHistories'));
     }
 
     public function store(Request $request)
@@ -101,6 +106,8 @@ class ArticleController extends Controller
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'status' => $request->boolean('status'),
+            'approval_status' => 'approved',
+            'user_id' => auth()->id(),
             // Keep compatibility with existing single-value columns.
             'category_id' => $categoryIds[0] ?? null,
             'product_id' => $productIds[0] ?? null,
@@ -111,11 +118,12 @@ class ArticleController extends Controller
         $article->products()->sync($productIds);
         $this->storeArticleImages($article, $request);
 
-        return redirect()->route('article')->with('success', 'Article created successfully.');
+        return redirect()->route('article')->with('success', 'Đã tạo bài viết.');
     }
 
-    public function update(Request $request, Article $article)
+    public function update(Request $request, Article $article, ArticleProductTrackingService $tracking)
     {
+        $previousProductIds = $article->products()->pluck('products.id')->all();
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'description' => ['nullable', 'string'],
@@ -136,6 +144,7 @@ class ArticleController extends Controller
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'status' => $request->boolean('status'),
+            'user_id' => $article->user_id ?? auth()->id(),
             'category_id' => $categoryIds[0] ?? null,
             'product_id' => $productIds[0] ?? null,
             'occasion_id' => $validated['occasion_id'] ?? null,
@@ -143,6 +152,7 @@ class ArticleController extends Controller
 
         $article->categories()->sync($categoryIds);
         $article->products()->sync($productIds);
+        $tracking->reconcileProducts(array_merge($previousProductIds, $productIds));
 
         if ($request->hasFile('images')) {
             foreach ($article->images as $existingImage) {
@@ -152,18 +162,21 @@ class ArticleController extends Controller
             $this->storeArticleImages($article, $request);
         }
 
-        return redirect()->route('article')->with('success', 'Article updated successfully.');
+        return redirect()->route('article')->with('success', 'Đã cập nhật bài viết.');
     }
 
-    public function destroy(Article $article)
+    public function destroy(Article $article, ArticleProductTrackingService $tracking)
     {
+        $productIds = $article->products()->pluck('products.id')->all();
+
         foreach ($article->images as $image) {
             Storage::disk('public')->delete($image->image_path);
         }
 
         $article->delete();
+        $tracking->reconcileProducts($productIds);
 
-        return redirect()->route('article')->with('success', 'Article deleted successfully.');
+        return redirect()->route('article')->with('success', 'Đã xóa bài viết.');
     }
 
     private function storeArticleImages(Article $article, Request $request): void

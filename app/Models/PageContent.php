@@ -41,14 +41,27 @@ class PageContent extends Model
 
     public static function valuesForPage(?string $page): array
     {
-        if (!$page || !Schema::hasTable('page_contents')) {
+        if (! $page) {
             return [];
         }
 
-        return static::query()
-            ->where('page', $page)
-            ->pluck('value', 'key')
-            ->toArray();
+        $request = request();
+        $valuesKey = self::class.'.values.'.$page;
+        if ($request->attributes->has($valuesKey)) {
+            return $request->attributes->get($valuesKey);
+        }
+
+        $tableExistsKey = self::class.'.page_contents_table_exists';
+        if (! $request->attributes->has($tableExistsKey)) {
+            $request->attributes->set($tableExistsKey, Schema::hasTable('page_contents'));
+        }
+
+        $values = $request->attributes->get($tableExistsKey)
+            ? static::query()->where('page', $page)->pluck('value', 'key')->toArray()
+            : [];
+        $request->attributes->set($valuesKey, $values);
+
+        return $values;
     }
 
     public static function value(string $key, string $default = '', ?string $page = null): string

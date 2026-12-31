@@ -9,6 +9,16 @@
                     <h4 class="mb-0">Tạo bài viết mới</h4>
                 </div>
                 <div class="card-body">
+                    <div class="alert alert-info">
+                        @if ($postingSummary['is_admin'])
+                            Tài khoản quản trị viên được đăng bài không giới hạn.
+                        @elseif ($postingSummary['unlimited'])
+                            Gói {{ $postingSummary['plan']->name }} cho phép đăng bài không giới hạn đến {{ $postingSummary['subscription']->ends_at->format('d/m/Y') }}.
+                        @else
+                            Gói {{ $postingSummary['plan']->name }}: còn {{ $postingSummary['remaining_posts'] }} lượt đăng trong kỳ hiện tại.
+                        @endif
+                        Bài viết được đăng công khai ngay; sản phẩm mới gửi kèm vẫn có thể cần được duyệt riêng.
+                    </div>
                     @if (session('success'))
                         <div class="alert alert-success">{{ session('success') }}</div>
                     @endif
@@ -60,6 +70,12 @@
                         </div>
 
                         <div class="mb-3">
+                            <label for="tiktok_product_urls" class="form-label">Link sản phẩm TikTok Shop</label>
+                            <textarea class="form-control" id="tiktok_product_urls" name="tiktok_product_urls" rows="3" placeholder="Dán link sản phẩm đầy đủ, mỗi link một dòng">{{ old('tiktok_product_urls') }}</textarea>
+                            <div class="form-text">Chấp nhận link HTTPS TikTok Shop đầy đủ có Product ID. Link rút gọn chưa được hỗ trợ. Sản phẩm mới sẽ chờ duyệt và nguồn giá chính thức.</div>
+                        </div>
+
+                        <div class="mb-3">
                             <label for="occasion_id" class="form-label">Dịp</label>
                             <select name="occasion_id" id="occasion_id" class="form-select">
                                 <option value="">Chọn dịp</option>
@@ -78,7 +94,7 @@
                         </div>
 
                         <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary">Gửi để duyệt</button>
+                            <button type="submit" class="btn btn-primary">Đăng bài công khai</button>
                             <a href="{{ route('profile') }}" class="btn btn-secondary">Hủy</a>
                         </div>
                     </form>

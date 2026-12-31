@@ -8,7 +8,7 @@
                 <div class="card">
                     <div class="card-body">
                         <h4 class="card-title">Quản lý nội dung trang</h4>
-                        <p class="text-muted mb-4">Chỉnh sửa văn bản và ảnh cho Trang chủ, Dịp, và nội dung chung (site).</p>
+                        <p class="text-muted mb-4">Chỉnh sửa văn bản và hình ảnh cho Trang chủ, Dịp và nội dung chung của trang web.</p>
 
                         @if(session('content_editor_success'))
                         <div class="alert alert-success">{{ session('content_editor_success') }}</div>

@@ -41,7 +41,7 @@ class OccasionController extends Controller
 
         Occasion::create($validated);
 
-        return redirect()->route('occasion')->with('success', 'Occasion created successfully.');
+        return redirect()->route('occasion')->with('success', 'Đã tạo dịp.');
     }
 
     public function update(Request $request, Occasion $occasion)
@@ -56,17 +56,17 @@ class OccasionController extends Controller
 
         $occasion->update($validated);
 
-        return redirect()->route('occasion')->with('success', 'Occasion updated successfully.');
+        return redirect()->route('occasion')->with('success', 'Đã cập nhật dịp.');
     }
 
     public function destroy(Occasion $occasion)
     {
         if ($occasion->products()->exists()) {
-            return redirect()->route('occasion')->with('error', 'Cannot delete occasion because it has products.');
+            return redirect()->route('occasion')->with('error', 'Không thể xóa dịp vì vẫn còn sản phẩm thuộc dịp này.');
         }
 
         $occasion->delete();
 
-        return redirect()->route('occasion')->with('success', 'Occasion deleted successfully.');
+        return redirect()->route('occasion')->with('success', 'Đã xóa dịp.');
     }
 }

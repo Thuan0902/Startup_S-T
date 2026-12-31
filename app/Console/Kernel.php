@@ -20,6 +20,22 @@ class Kernel extends ConsoleKernel
                  ->dailyAt('02:00')
                  ->withoutOverlapping()
                  ->runInBackground();
+
+        if (config('marketplaces.catalog_endpoint')) {
+            $schedule->command('marketplace:sync')
+                ->everySixHours()
+                ->withoutOverlapping()
+                ->runInBackground();
+        }
+
+        $schedule->command('price-sync:dispatch')
+            ->cron('0 */6 * * *')
+            ->withoutOverlapping()
+            ->runInBackground();
+
+        $schedule->command('price-sync:dispatch-outbox')
+            ->everyMinute()
+            ->withoutOverlapping();
     }
 
     /**

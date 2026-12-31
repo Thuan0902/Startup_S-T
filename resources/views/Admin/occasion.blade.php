@@ -40,7 +40,7 @@
                             </div>
                             <div class="col-md-3 d-flex gap-2">
                                 <button type="submit" class="btn btn-primary">Lọc</button>
-                                <a href="{{ route('occasion') }}" class="btn btn-light">Reset</a>
+                                <a href="{{ route('occasion') }}" class="btn btn-light">Đặt lại</a>
                             </div>
                         </form>
 
@@ -48,7 +48,7 @@
                             <table class="table mb-0 align-middle fs-3">
                                 <thead>
                                     <tr>
-                                        <th>ID</th>
+                                        <th>Mã</th>
                                         <th>Tên dịp</th>
                                         <th>Mô tả</th>
                                         <th>Hiển thị</th>
@@ -71,20 +71,18 @@
                                             </td>
                                             <td>{{ $occasion->created_at?->format('d/m/Y H:i') }}</td>
                                             <td>
-                                                <details>
-                                                    <summary class="btn btn-sm btn-outline-primary mb-2">Sửa</summary>
-                                                    <form method="POST" action="{{ route('occasion.update', $occasion) }}" class="mb-2">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        <input type="text" name="name" class="form-control mb-2" value="{{ $occasion->name }}" maxlength="200" required>
-                                                        <textarea name="description" class="form-control mb-2" rows="2" maxlength="200">{{ $occasion->description }}</textarea>
-                                                        <div class="form-check mb-2">
-                                                            <input type="checkbox" class="form-check-input" id="edit_occasion_status_{{ $occasion->id }}" name="status" value="1" {{ $occasion->status ? 'checked' : '' }}>
-                                                            <label class="form-check-label" for="edit_occasion_status_{{ $occasion->id }}">Hiển thị</label>
-                                                        </div>
-                                                        <button type="submit" class="btn btn-sm btn-primary">Lưu</button>
-                                                    </form>
-                                                </details>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-primary mb-2"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#editOccasionModal"
+                                                    data-update-url="{{ route('occasion.update', $occasion) }}"
+                                                    data-name="{{ $occasion->name }}"
+                                                    data-description="{{ $occasion->description }}"
+                                                    data-status="{{ (int) $occasion->status }}"
+                                                >
+                                                    Sửa
+                                                </button>
                                                 <form method="POST" action="{{ route('occasion.destroy', $occasion) }}" onsubmit="return confirm('Xóa dịp này?')">
                                                     @csrf
                                                     @method('DELETE')
@@ -102,6 +100,42 @@
                         </div>
                         <div class="mt-3">
                             {{ $occasions->links() }}
+                        </div>
+
+                        <div class="modal fade" id="editOccasionModal" tabindex="-1" aria-labelledby="editOccasionModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="editOccasionModalLabel">Sửa thông tin dịp</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form id="editOccasionForm" method="POST">
+                                            @csrf
+                                            @method('PUT')
+                                            <div class="row g-3">
+                                                <div class="col-md-8">
+                                                    <label for="edit_occasion_name" class="form-label">Tên dịp</label>
+                                                    <input type="text" id="edit_occasion_name" name="name" class="form-control" maxlength="200" required>
+                                                </div>
+                                                <div class="col-md-4 d-flex align-items-end">
+                                                    <div class="form-check mb-2">
+                                                        <input type="checkbox" class="form-check-input" id="edit_occasion_status" name="status" value="1">
+                                                        <label class="form-check-label" for="edit_occasion_status">Hiển thị</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label for="edit_occasion_description" class="form-label">Mô tả</label>
+                                                    <textarea id="edit_occasion_description" name="description" class="form-control" rows="4" maxlength="200"></textarea>
+                                                </div>
+                                                <div class="col-12 d-flex justify-content-end">
+                                                    <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -135,4 +169,19 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('editOccasionModal');
+        const form = document.getElementById('editOccasionForm');
+
+        modal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            form.action = button.dataset.updateUrl;
+            form.elements.name.value = button.dataset.name || '';
+            form.elements.description.value = button.dataset.description || '';
+            form.elements.status.checked = button.dataset.status === '1';
+        });
+    });
+</script>
 @endsection

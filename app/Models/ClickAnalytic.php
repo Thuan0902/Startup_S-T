@@ -11,6 +11,7 @@ class ClickAnalytic extends Model
 
     protected $fillable = [
         'user_id',
+        'session_id',
         'ip_address',
         'item_type',
         'item_id',
