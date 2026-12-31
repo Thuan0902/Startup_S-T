@@ -1,0 +1,386 @@
+:root {
+    --aff-bg: #f8f9fa;
+    --aff-white: #ffffff;
+    --aff-border: #e5e7eb;
+    --aff-dark: #1f2937;
+    --aff-text: #4b5563;
+    --aff-muted: #9ca3af;
+    --aff-red: #e63946;
+    --aff-red-dark: #b91c1c;
+    --aff-sale: #dc2626;
+    --aff-yellow: #f59e0b;
+    --aff-green: #10b981;
+}
+
+body,
+.page-wrapper,
+.index-page,
+.content-wrapper,
+.body-wrapper {
+    background: var(--aff-bg) !important;
+    color: var(--aff-text) !important;
+}
+
+.header,
+.app-header,
+.topbar,
+.navbar,
+.card,
+.card-header,
+.card-footer,
+.modal-content,
+.dropdown-menu,
+.blog-hero-wrapper,
+.blog-hero-card,
+.blog-entry-card-small,
+.blog-product-card,
+.product-card,
+.article-card,
+.post-entry,
+.search-card,
+.search-card-body,
+.footer .widget {
+    background-color: var(--aff-white) !important;
+}
+
+.header,
+.app-header,
+.topbar,
+.card,
+.card-header,
+.card-footer,
+.modal-content,
+.dropdown-menu,
+.blog-hero-card,
+.blog-entry-card-small,
+.blog-product-card,
+.product-card,
+.article-card,
+.post-entry,
+.search-card,
+.footer .widget {
+    border-color: var(--aff-border) !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+.card-title,
+.section-title h2,
+.product-name,
+.search-card-body h3,
+.blog-product-card h3,
+.blog-hero-body h2,
+.post-entry h3,
+.page-title,
+.left-sidebar .hide-menu,
+.left-sidebar .nav-small-cap,
+.left-sidebar .sidebar-link {
+    color: var(--aff-dark) !important;
+}
+
+p, li, td, th, label,
+.card-text,
+.text-muted,
+.form-text,
+.search-card-body p,
+.blog-product-card-body p,
+.post-entry p,
+.entry-content p,
+.description,
+.form-label {
+    color: var(--aff-text) !important;
+}
+
+.text-secondary,
+.text-body-secondary,
+.small.text-muted,
+.meta,
+.date,
+.best-price-label,
+.marketplace-offer,
+.search-meta {
+    color: var(--aff-muted) !important;
+}
+
+.footer,
+.footer * {
+    color: #ffffff !important;
+}
+
+.footer {
+    background: #0f172a !important;
+}
+
+.footer .widget-heading,
+.footer .widget .btn-learn-more,
+.footer a:hover {
+    color: var(--aff-red) !important;
+}
+
+.footer .widget {
+    background: #0f172a !important;
+    border-color: rgba(255, 255, 255, .06) !important;
+    box-shadow: none !important;
+}
+
+.left-sidebar,
+.left-sidebar .brand-logo {
+    background: var(--aff-dark) !important;
+}
+
+.left-sidebar .sidebar-link,
+.left-sidebar .hide-menu,
+.left-sidebar .nav-small-cap,
+.left-sidebar .sidebar-link i,
+.left-sidebar .sidebar-link:hover,
+.left-sidebar .sidebar-link.active {
+    color: #ffffff !important;
+}
+
+.left-sidebar .sidebar-link:hover,
+.left-sidebar .sidebar-link.active,
+.left-sidebar .sidebar-item.selected > .sidebar-link {
+    background: var(--aff-red) !important;
+}
+
+.btn-primary,
+.btn-danger,
+.btn-warning,
+.btn-success,
+.btn-outline-primary:hover,
+.btn-outline-danger:hover,
+.btn-outline-success:hover,
+.btn-outline-warning:hover,
+.bg-primary,
+.text-bg-primary,
+.pagination .page-item.active .page-link,
+.nav-pills .nav-link.active,
+.nav-tabs .nav-link.active {
+    background-color: var(--aff-red) !important;
+    border-color: var(--aff-red) !important;
+    color: #ffffff !important;
+}
+
+.btn-primary:hover,
+.btn-danger:hover,
+.btn-warning:hover,
+.btn-success:hover,
+.btn-outline-primary:hover,
+.btn-outline-danger:hover,
+.btn-outline-success:hover,
+.btn-outline-warning:hover {
+    background-color: var(--aff-red-dark) !important;
+    border-color: var(--aff-red-dark) !important;
+    color: #ffffff !important;
+}
+
+.btn-outline-primary,
+.btn-outline-danger,
+.btn-outline-success,
+.btn-outline-warning,
+.text-primary,
+.text-danger,
+.link-primary,
+a.text-primary,
+.navmenu a.active,
+.navmenu a:hover,
+.header .header-search-form button,
+.header-search-form button,
+.occasion-chip:hover,
+.logo,
+.brand-logo a {
+    color: var(--aff-red) !important;
+    border-color: var(--aff-red) !important;
+}
+
+.btn-outline-secondary,
+.btn-light,
+.btn-outline-light,
+.btn-secondary,
+.bg-secondary,
+.text-bg-secondary {
+    background-color: #ffffff !important;
+    border-color: var(--aff-border) !important;
+    color: var(--aff-text) !important;
+}
+
+.btn-secondary:hover,
+.btn-outline-secondary:hover,
+.btn-light:hover {
+    background-color: var(--aff-dark) !important;
+    border-color: var(--aff-dark) !important;
+    color: #ffffff !important;
+}
+
+.form-control,
+.form-select,
+.form-check-input,
+.input-group-text,
+.form-control:focus,
+.form-select:focus {
+    background-color: #ffffff !important;
+    border-color: var(--aff-border) !important;
+    color: var(--aff-dark) !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.form-check-input:checked {
+    border-color: var(--aff-red) !important;
+    box-shadow: 0 0 0 .2rem rgba(230, 57, 70, .15) !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--aff-red) !important;
+}
+
+.alert-success,
+.alert-info,
+.alert-warning,
+.alert-danger,
+.badge.bg-success,
+.badge.bg-info,
+.badge.bg-warning,
+.badge.bg-danger,
+.badge.bg-primary {
+    background-color: var(--aff-red) !important;
+    border-color: var(--aff-red) !important;
+    color: #ffffff !important;
+}
+
+.alert-success,
+.alert-info,
+.alert-warning,
+.alert-danger {
+    background-color: #ffffff !important;
+    border-color: var(--aff-border) !important;
+    color: var(--aff-text) !important;
+}
+
+.badge.bg-secondary,
+.badge.bg-light,
+.badge.text-bg-secondary,
+.badge.text-bg-light {
+    background-color: #ffffff !important;
+    border: 1px solid var(--aff-border) !important;
+    color: var(--aff-text) !important;
+}
+
+.text-success,
+.text-warning,
+.text-info {
+    color: var(--aff-text) !important;
+}
+
+.bi-star-fill,
+.bi-star-half,
+.rating-star,
+.editor-pick,
+.recommended-badge,
+.badge.editor-pick {
+    color: var(--aff-yellow) !important;
+}
+
+.badge.editor-pick,
+.recommended-badge {
+    background-color: var(--aff-yellow) !important;
+    border-color: var(--aff-yellow) !important;
+    color: #ffffff !important;
+}
+
+.bi-check-circle,
+.bi-check-circle-fill,
+.in-stock,
+.stock,
+.freeship,
+.badge.in-stock,
+.badge.stock,
+.badge.freeship {
+    color: var(--aff-green) !important;
+}
+
+.badge.in-stock,
+.badge.stock,
+.badge.freeship {
+    background-color: var(--aff-green) !important;
+    border-color: var(--aff-green) !important;
+    color: #ffffff !important;
+}
+
+.sale-price,
+.price-sale,
+.current-price,
+.best-price,
+.search-meta,
+.marketplace-offer.is-cheapest,
+.text-sale,
+.price {
+    color: var(--aff-sale) !important;
+}
+
+.old-price,
+.price-old,
+.original-price,
+.text-decoration-line-through,
+.marketplace-offer:not(.is-cheapest) {
+    color: var(--aff-muted) !important;
+}
+
+.occasion-chip,
+.marketplace-offer,
+.pagination .page-link,
+.page-link {
+    background-color: #ffffff !important;
+    border-color: var(--aff-border) !important;
+    color: var(--aff-text) !important;
+}
+
+.occasion-chip:hover,
+.marketplace-offer.is-cheapest,
+.pagination .page-item.active .page-link,
+.page-item.active .page-link {
+    background-color: var(--aff-red) !important;
+    border-color: var(--aff-red) !important;
+    color: #ffffff !important;
+}
+
+.table,
+.table > :not(caption) > * > *,
+.table-responsive {
+    background-color: #ffffff !important;
+    border-color: var(--aff-border) !important;
+    color: var(--aff-text) !important;
+}
+
+.table thead th,
+.table .table-light,
+.table-light > th,
+.table-light > td {
+    background-color: var(--aff-bg) !important;
+    color: var(--aff-dark) !important;
+}
+
+.sidebar-nav .sidebar-link:hover,
+.sidebar-nav .sidebar-link.active,
+.sidebar-nav .sidebar-item.selected > .sidebar-link {
+    background: var(--aff-red) !important;
+    color: #ffffff !important;
+}
+
+.sidebar-nav .sidebar-link.active .hide-menu,
+.sidebar-nav .sidebar-link:hover .hide-menu {
+    color: #ffffff !important;
+}
+
+.page-wrapper .text-bg-light,
+.position-relative.overflow-hidden.text-bg-light {
+    background: var(--aff-bg) !important;
+}
+
+@media (max-width: 991px) {
+    .header,
+    .app-header,
+    .topbar {
+        background-color: #ffffff !important;
+    }
+}

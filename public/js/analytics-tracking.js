@@ -85,11 +85,12 @@
                 if (this.sessionId) {
                     const csrfToken = document.querySelector('meta[name="csrf-token"]');
                     if (csrfToken) {
-                        navigator.sendBeacon('/api/analytics/end-session', JSON.stringify({
-                            session_id: this.sessionId,
-                            duration_seconds: durationSeconds,
-                            total_clicks: this.clickCount
-                        }));
+                        const payload = new FormData();
+                        payload.append('_token', csrfToken.content);
+                        payload.append('session_id', this.sessionId);
+                        payload.append('duration_seconds', durationSeconds);
+                        payload.append('total_clicks', this.clickCount);
+                        navigator.sendBeacon('/api/analytics/end-session', payload);
                     }
                 }
             });
