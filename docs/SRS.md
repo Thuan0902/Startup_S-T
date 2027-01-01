@@ -76,7 +76,7 @@ Trạng thái: **Có** = chức năng hiện hữu; **Một phần** = có giao 
 | FR-02 | Tìm kiếm sản phẩm, bài viết và dịp theo nội dung/từ khóa. | Có |
 | FR-03 | Lọc nội dung theo danh mục, dịp và một số tiêu chí quản trị. | Có |
 | FR-04 | Đăng ký/đăng nhập bằng tài khoản và đăng nhập Google OAuth. | Có; cần cấu hình OAuth ngoài môi trường |
-| FR-05 | Người dùng đã đăng nhập có thể bình luận bài viết và đánh giá sản phẩm; chủ nội dung hoặc admin có thể sửa/xóa nội dung của mình. | Có |
+| FR-05 | Người dùng đã đăng nhập có thể bình luận bài viết và đánh giá sản phẩm; chủ tài khoản sửa/xóa nội dung của mình, Admin xóa được nội dung người khác nhưng không sửa nội dung người khác. | Có |
 | FR-06 | Người dùng đủ quyền (gói Pro/Plus còn hiệu lực hoặc `content_creator` có VIP còn hạn) được đăng bài viết và sản phẩm công khai ngay (`approved`, `status = 1`), không chờ admin duyệt. Khi tạo/cập nhật sản phẩm, link TikTok được phân tích `external_product_id` qua `TikTokShopProductLinkService`, bọc `DB::transaction()` và giữ lại offer/review không đổi. | Có |
 | FR-07 | Admin tạo, xem, sửa, ẩn/hiện và xóa sản phẩm, bài viết, danh mục, dịp; quản lý một số thông tin người dùng. | Có |
 | FR-08 | Admin duyệt/từ chối sản phẩm và bài viết (khi từ chối sẽ đặt `approval_status = rejected` và `status = 0`). Chỉ nội dung được duyệt và đang bật mới xuất hiện công khai. | Có |
@@ -99,6 +99,7 @@ Trạng thái: **Có** = chức năng hiện hữu; **Một phần** = có giao 
 6. Đơn có mã giao dịch và tài khoản nhận snapshot để đối chiếu kể cả khi admin đổi tài khoản VietQR sau đó. Callback/API phía trình duyệt không cấp quyền.
 7. Hoàn tiền được ghi nhận sau khi admin đã xử lý ngoài ứng dụng; khi ghi nhận, quyền của subscription bị thu hồi nhưng bài đã đăng không bị xóa.
 8. Migration `2026_12_30_000001_promote_vip_and_paid_users_to_content_creator` nâng tài khoản `user` đang có VIP còn hạn hoặc gói Pro/Plus đang hoạt động lên role `content_creator`.
+9. Admin cấp VIP cho User Free tự chuyển role lên `content_creator`; Admin hủy VIP chỉ chuyển về `user` nếu không còn gói Pro/Plus đang hoạt động.
 9. Offer được nhận diện bằng cặp `(marketplace, external_product_id)`; Product có thể liên kết với nhiều offer. Với TikTok Shop, `external_product_id` được trích xuất bằng `TikTokShopProductLinkService` ở cả luồng tạo bài viết, tạo sản phẩm và sửa sản phẩm.
 10. Giá provider phải hợp lệ và lớn hơn 0 trước khi được ghi. Nếu provider lỗi, giá cũ không được thay bằng giá lỗi hoặc giá mock.
 11. Sản phẩm chỉ đủ điều kiện theo dõi khi có bài viết đã duyệt sử dụng sản phẩm, nguồn sẵn sàng và tracking không bị tạm dừng.

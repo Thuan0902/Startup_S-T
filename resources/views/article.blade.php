@@ -97,26 +97,29 @@
                         </div>
                     </div>
 
-                    <div class="row g-3 mt-3">
-                        <div class="col-md-6">
-                            <div class="card border-0 shadow-sm h-100 p-3">
-                                <div class="mb-3 text-uppercase small fw-bold text-secondary">What We Like</div>
-                                <ul class="list-unstyled mb-0">
-                                    <li class="mb-2">All-over sequin embellishment gives a high-impact, festive look for parties.</li>
-                                    <li>Fully lined construction improves comfort under sequins.</li>
-                                </ul>
+                    <div class="mt-4">
+                        <h2 class="h4 mb-3">Ưu điểm & nhược điểm của sản phẩm trong bài viết</h2>
+                        @forelse ($topProducts as $product)
+                            <div class="card border-0 shadow-sm mb-3 p-3">
+                                <h3 class="h6 mb-3">{{ $product->name }}</h3>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="h-100 p-3 rounded-3" style="border: 2px solid #10b981; background:#f0fdf4;">
+                                            <div class="mb-2 fw-bold text-success">Ưu điểm</div>
+                                            <p class="mb-0" style="white-space: pre-line;">{{ $product->advantages ?: 'Chưa có thông tin ưu điểm.' }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="h-100 p-3 rounded-3" style="border: 2px solid #dc3545; background:#fff5f5;">
+                                            <div class="mb-2 fw-bold text-danger">Nhược điểm / Điểm cần lưu ý</div>
+                                            <p class="mb-0" style="white-space: pre-line;">{{ $product->disadvantages ?: 'Chưa có thông tin nhược điểm.' }}</p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card border-0 shadow-sm h-100 p-3">
-                                <div class="mb-3 text-uppercase small fw-bold text-secondary">Room For Improvement</div>
-                                <ul class="list-unstyled mb-0">
-                                    <li class="mb-2">Made with minimal stretch, so sizing can feel tight if between sizes.</li>
-                                    <li class="mb-2">Dry clean only care requirement adds maintenance and cost over time.</li>
-                                    <li>Sequin fabric can be delicate and may require careful handling to avoid snags.</li>
-                                </ul>
-                            </div>
-                        </div>
+                        @empty
+                            <div class="alert alert-light border">Bài viết chưa gắn sản phẩm nào.</div>
+                        @endforelse
                     </div>
                 </div>
             </div>

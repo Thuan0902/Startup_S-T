@@ -383,4 +383,31 @@ a.text-primary,
     .topbar {
         background-color: #ffffff !important;
     }
+
+    /* The Admin layout no longer has a 65px top strip. */
+    #main-wrapper[data-layout="vertical"][data-sidebar-position="fixed"] .left-sidebar {
+        top: 0 !important;
+    }
+
+    #main-wrapper[data-layout="vertical"][data-header-position="fixed"] .app-header {
+        top: 0 !important;
+    }
+
+    @media (max-width: 991.98px) {
+        #main-wrapper[data-layout="vertical"][data-sidebar-position="fixed"] .left-sidebar {
+            top: 0 !important;
+        }
+
+        #main-wrapper[data-layout="vertical"][data-header-position="fixed"] .app-header {
+            top: 0 !important;
+        }
+    }
 }
+
+    #main-wrapper[data-layout="vertical"][data-sidebar-position="fixed"] .left-sidebar {
+        top: 0 !important;
+    }
+
+    #main-wrapper[data-layout="vertical"][data-header-position="fixed"] .app-header {
+        top: 0 !important;
+    }

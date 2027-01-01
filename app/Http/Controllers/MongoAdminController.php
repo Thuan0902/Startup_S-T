@@ -24,15 +24,45 @@ class MongoAdminController extends Controller
         return view('Admin.mongodb.reviews', compact('page', 'statistics', 'users', 'products'));
     }
 
-    public function comments(MongoComment $comments)
+    public function comments(MongoComment $comments, Review $reviews)
     {
-        $page = $comments->page([], max(1, (int) request()->query('page', 1)));
-        $userIds = collect($page['items'])->pluck('user_id')->unique()->all();
-        $postIds = collect($page['items'])->pluck('post_id')->unique()->all();
+        $commentItems = collect($comments->all())
+            ->map(fn ($item) => array_merge($item, [
+                'kind' => 'comment',
+                'source_type' => 'article',
+                'source_id' => (int) ($item['post_id'] ?? 0),
+            ]));
+        $reviewItems = collect($reviews->all())
+            ->map(fn ($item) => array_merge($item, [
+                'kind' => 'review',
+                'source_type' => 'product',
+                'source_id' => (int) ($item['product_id'] ?? 0),
+            ]));
+        $items = $commentItems
+            ->concat($reviewItems)
+            ->sortByDesc(fn ($item) => $item['created_at'] ?? null)
+            ->values();
+
+        $userIds = $items
+            ->flatMap(fn ($item) => [
+                (int) ($item['user_id'] ?? 0),
+                (int) ($item['reply_to_user_id'] ?? 0),
+            ])
+            ->filter()
+            ->unique()
+            ->all();
+        $postIds = $commentItems->pluck('source_id')->filter()->unique()->all();
+        $productIds = $reviewItems->pluck('source_id')->filter()->unique()->all();
         $users = $userIds === [] ? collect() : User::whereIn('id', $userIds)->get()->keyBy('id');
         $articles = $postIds === [] ? collect() : Article::whereIn('id', $postIds)->get()->keyBy('id');
+        $products = $productIds === [] ? collect() : Product::whereIn('id', $productIds)->get()->keyBy('id');
 
-        return view('Admin.mongodb.comments', compact('page', 'users', 'articles'));
+        return view('Admin.mongodb.comments', [
+            'items' => $items,
+            'users' => $users,
+            'articles' => $articles,
+            'products' => $products,
+        ]);
     }
 
     public function activities(Request $request, UserActivity $activities)

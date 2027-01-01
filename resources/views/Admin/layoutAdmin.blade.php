@@ -19,7 +19,7 @@
 
 
         <!-- Sidebar Start -->
-        <aside class="left-sidebar" style="margin-top: -5%;">
+        <aside class="left-sidebar">
             <!-- Sidebar scroll-->
             <div>
                 <div class="brand-logo d-flex align-items-center justify-content-between">
@@ -1821,9 +1821,9 @@
         <!--  Sidebar End -->
         <!--  Main wrapper -->
 
-        <div class="body-wrapper" style="margin-top: -5%;">
+        <div class="body-wrapper">
             <!--  Header Start -->
-            <header class="app-header" style="margin-top: -5%;">
+            <header class="app-header">
                 <nav class="navbar navbar-expand-lg navbar-light">
                     <ul class="navbar-nav">
                         <li class="nav-item d-block d-xl-none">

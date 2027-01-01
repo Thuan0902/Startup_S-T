@@ -24,7 +24,14 @@ class ProductReviewController extends Controller
             max(1, (int) request()->query('page', 1))
         );
         $stats = $reviews->averageForProduct((int) $product->id);
-        $userIds = collect($reviewPage['items'])->pluck('user_id')->unique()->all();
+        $userIds = collect($reviewPage['items'])
+            ->flatMap(fn ($review) => [
+                (int) $review['user_id'],
+                (int) ($review['reply_to_user_id'] ?? 0),
+            ])
+            ->filter()
+            ->unique()
+            ->all();
         $reviewAuthors = $userIds === []
             ? collect()
             : User::whereIn('id', $userIds)->get()->keyBy('id');
@@ -37,16 +44,29 @@ class ProductReviewController extends Controller
         $this->ensurePublished($product);
 
         $validated = $request->validate([
-            'rating' => ['required', 'integer', 'between:1,5'],
+            'rating' => ['nullable', 'integer', 'between:1,5'],
             'content' => ['required', 'string', 'max:2000'],
+            'parent_id' => ['nullable', 'string', 'size:24'],
         ]);
 
-        $reviews->insert([
+        $fields = [
             'product_id' => (int) $product->id,
             'user_id' => (int) $request->user()->id,
-            'rating' => (int) $validated['rating'],
             'content' => $validated['content'],
-        ]);
+        ];
+
+        if (! empty($validated['parent_id'])) {
+            $parent = $reviews->findById($validated['parent_id']);
+            abort_if($parent === null, 404);
+            abort_unless((int) $parent['product_id'] === (int) $product->id, 404);
+            $fields['parent_id'] = $validated['parent_id'];
+            $fields['reply_to_user_id'] = (int) $parent['user_id'];
+        } else {
+            abort_unless(isset($validated['rating']), 422);
+            $fields['rating'] = (int) $validated['rating'];
+        }
+
+        $reviews->insert($fields);
 
         return redirect()->route('product.show', $product)->with('success', 'Đánh giá đã được gửi.');
     }
@@ -55,17 +75,19 @@ class ProductReviewController extends Controller
     {
         $review = $reviews->findById($reviewId);
         abort_if($review === null, 404);
-        $this->authorizeDocument($review);
+        $this->authorizeOwner($review);
 
         $validated = $request->validate([
-            'rating' => ['required', 'integer', 'between:1,5'],
+            'rating' => ['nullable', 'integer', 'between:1,5'],
             'content' => ['required', 'string', 'max:2000'],
         ]);
 
-        abort_unless($reviews->updateById($reviewId, [
-            'rating' => (int) $validated['rating'],
-            'content' => $validated['content'],
-        ]), 404);
+        $fields = ['content' => $validated['content']];
+        if (empty($review['parent_id']) && isset($validated['rating'])) {
+            $fields['rating'] = (int) $validated['rating'];
+        }
+
+        abort_unless($reviews->updateById($reviewId, $fields), 404);
 
         return back()->with('success', 'Đánh giá đã được cập nhật.');
     }
@@ -74,8 +96,8 @@ class ProductReviewController extends Controller
     {
         $review = $reviews->findById($reviewId);
         abort_if($review === null, 404);
-        $this->authorizeDocument($review);
-        abort_unless($reviews->deleteById($reviewId), 404);
+        $this->authorizeDelete($review);
+        abort_unless($reviews->deleteTree($reviewId), 404);
 
         return back()->with('success', 'Đánh giá đã được xóa.');
     }
@@ -92,5 +114,19 @@ class ProductReviewController extends Controller
             $user !== null && ($user->isAdmin() || (int) $document['user_id'] === (int) $user->id),
             403
         );
+    }
+
+    private function authorizeOwner(array $document): void
+    {
+        $user = auth()->user();
+        abort_unless(
+            $user !== null && (int) $document['user_id'] === (int) $user->id,
+            403
+        );
+    }
+
+    private function authorizeDelete(array $document): void
+    {
+        $this->authorizeDocument($document);
     }
 }

@@ -19,7 +19,14 @@ class MongoCommentController extends Controller
         }
 
         $commentPage = $comments->forPost((int) $article->id);
-        $userIds = collect($commentPage['items'])->pluck('user_id')->unique()->all();
+        $userIds = collect($commentPage['items'])
+            ->flatMap(fn ($comment) => [
+                (int) $comment['user_id'],
+                (int) ($comment['reply_to_user_id'] ?? 0),
+            ])
+            ->filter()
+            ->unique()
+            ->all();
         $commentAuthors = $userIds === []
             ? collect()
             : User::whereIn('id', $userIds)->get()->keyBy('id');
@@ -33,13 +40,24 @@ class MongoCommentController extends Controller
 
         $validated = $request->validate([
             'content' => ['required', 'string', 'max:2000'],
+            'parent_id' => ['nullable', 'string', 'size:24'],
         ]);
 
-        $comments->insert([
+        $fields = [
             'post_id' => (int) $article->id,
             'user_id' => (int) $request->user()->id,
             'content' => $validated['content'],
-        ]);
+        ];
+
+        if (! empty($validated['parent_id'])) {
+            $parent = $comments->findById($validated['parent_id']);
+            abort_if($parent === null, 404);
+            abort_unless((int) $parent['post_id'] === (int) $article->id, 404);
+            $fields['parent_id'] = $validated['parent_id'];
+            $fields['reply_to_user_id'] = (int) $parent['user_id'];
+        }
+
+        $comments->insert($fields);
 
         return redirect()->to(route('article.show', $article).'#comments')
             ->with('success', 'Bình luận đã được gửi.');
@@ -49,7 +67,7 @@ class MongoCommentController extends Controller
     {
         $comment = $comments->findById($commentId);
         abort_if($comment === null, 404);
-        $this->authorizeDocument($comment);
+        $this->authorizeOwner($comment);
 
         $validated = $request->validate([
             'content' => ['required', 'string', 'max:2000'],
@@ -64,8 +82,8 @@ class MongoCommentController extends Controller
     {
         $comment = $comments->findById($commentId);
         abort_if($comment === null, 404);
-        $this->authorizeDocument($comment);
-        abort_unless($comments->deleteById($commentId), 404);
+        $this->authorizeDelete($comment);
+        abort_unless($comments->deleteTree($commentId), 404);
 
         return back()->with('success', 'Bình luận đã được xóa.');
     }
@@ -82,5 +100,19 @@ class MongoCommentController extends Controller
             $user !== null && ($user->isAdmin() || (int) $document['user_id'] === (int) $user->id),
             403
         );
+    }
+
+    private function authorizeOwner(array $document): void
+    {
+        $user = auth()->user();
+        abort_unless(
+            $user !== null && (int) $document['user_id'] === (int) $user->id,
+            403
+        );
+    }
+
+    private function authorizeDelete(array $document): void
+    {
+        $this->authorizeDocument($document);
     }
 }

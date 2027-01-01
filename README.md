@@ -74,6 +74,7 @@ php artisan test
 ## Tài liệu liên quan
 
 - [docs/SRS.md](docs/SRS.md) — Đặc tả yêu cầu phần mềm
+- [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md) — Tài liệu dự án đầy đủ
 - [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) — Checklist trước khi triển khai production
 - [docs/POSTING_PAYMENT_API.md](docs/POSTING_PAYMENT_API.md) — API gói đăng bài & VietQR
 - [PRICE_SYNC_SETUP.md](PRICE_SYNC_SETUP.md) — Cấu hình đồng bộ giá

@@ -103,6 +103,33 @@ class ArticleTikTokSubmissionTest extends TestCase
         $this->assertNull(Product::firstOrFail()->price);
     }
 
+    public function test_article_detail_shows_attached_product_advantages_and_disadvantages(): void
+    {
+        $category = Category::create(['name' => 'Danh mục kiểm thử']);
+        $product = Product::create([
+            'name' => 'Sản phẩm có ưu nhược điểm',
+            'description' => 'Mô tả sản phẩm',
+            'advantages' => 'Ưu điểm riêng của sản phẩm',
+            'disadvantages' => 'Nhược điểm riêng của sản phẩm',
+            'category_id' => $category->id,
+            'status' => true,
+            'approval_status' => 'approved',
+        ]);
+        $article = Article::create([
+            'title' => 'Bài viết có sản phẩm',
+            'status' => true,
+            'approval_status' => 'approved',
+        ]);
+        $article->products()->attach($product->id);
+
+        $this->get(route('article.show', $article))
+            ->assertOk()
+            ->assertSee('Sản phẩm có ưu nhược điểm')
+            ->assertSee('Ưu điểm riêng của sản phẩm')
+            ->assertSee('Nhược điểm riêng của sản phẩm')
+            ->assertDontSee('All-over sequin embellishment');
+    }
+
     public function test_pro_user_cannot_publish_after_using_all_ninety_posts(): void
     {
         $user = $this->createProUser('quota@example.test');

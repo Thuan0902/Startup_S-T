@@ -87,6 +87,21 @@ abstract class MongoDocument
         ];
     }
 
+    public function all(array $filter = []): array
+    {
+        $cursor = $this->collection->find($filter, [
+            'sort' => ['created_at' => -1],
+            'typeMap' => self::TYPE_MAP,
+        ]);
+        $items = [];
+
+        foreach ($cursor as $document) {
+            $items[] = $this->normalize($document);
+        }
+
+        return $items;
+    }
+
     public function updateById(string $id, array $fields): bool
     {
         $objectId = $this->objectId($id);

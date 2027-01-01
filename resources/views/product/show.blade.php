@@ -1,9 +1,127 @@
 @extends('welcome')
 
 @section('content')
+<style>
+    .comment-avatar {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        overflow: hidden;
+        border-radius: 50%;
+        background: #f7e9e9;
+        color: #b4232d;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .product-detail-actions > * {
+        min-width: 0 !important;
+    }
+
+    .comment-avatar img {
+        width: 100% !important;
+        height: 100%;
+        object-fit: cover;
+        display: block !important;
+    }
+
+    .product-back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border: 1px solid #dc3545;
+        border-radius: 999px;
+        background: #fff;
+        color: #b4232d;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+
+    .product-back-button:hover {
+        background: #dc3545;
+        color: #fff;
+        transform: translateX(-2px);
+    }
+
+    .product-comparison {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        gap: 16px;
+        margin: 20px 0;
+    }
+
+    .product-comparison-column {
+        padding: 18px;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    .product-comparison-column.advantages {
+        border-top: 4px solid #10b981;
+    }
+
+    .product-comparison-column.disadvantages {
+        border-top: 4px solid #dc3545;
+    }
+
+    .product-comparison-column h2 {
+        margin: 0 0 10px;
+        font-size: 1.05rem;
+        font-weight: 800;
+    }
+
+    .product-comparison-column p {
+        margin: 0;
+        color: #4b5563;
+        line-height: 1.65;
+        white-space: pre-line;
+    }
+
+    .product-detail-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px;
+        margin-top: 18px;
+    }
+
+    .product-detail-actions > .btn,
+    .product-detail-actions > form,
+    .product-detail-actions > form .btn {
+        width: 100% !important;
+        min-height: 44px !important;
+        height: 44px !important;
+        margin: 0;
+        justify-self: stretch !important;
+        align-self: stretch !important;
+        box-sizing: border-box !important;
+    }
+
+    .product-detail-actions > form {
+        display: block !important;
+    }
+
+    .product-detail-actions > form .btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+    }
+
+    @media (max-width: 767px) {
+        .product-comparison,
+        .product-detail-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
 <section class="container py-5" style="margin-top: -2%;">
     <div class="mb-4">
-        <a href="{{ route('team') }}" class="text-decoration-none">&larr; Quay lại danh sách sản phẩm</a>
+        <a href="{{ route('team') }}" class="product-back-button">&larr; Quay lại danh sách sản phẩm</a>
     </div>
 
     @if (session('success'))
@@ -39,24 +157,32 @@
                     </div>
                     <h1 class="h2">{{ $product->name }}</h1>
                     <p class="text-muted">{{ $product->description }}</p>
-                    @if ($product->advantages)
-                        <p><strong>Ưu điểm:</strong> {{ $product->advantages }}</p>
-                    @endif
-                    @if ($product->disadvantages)
-                        <p><strong>Điểm cần lưu ý:</strong> {{ $product->disadvantages }}</p>
-                    @endif
+                    <div class="product-comparison">
+                        <div class="product-comparison-column advantages">
+                            <h2>Ưu điểm</h2>
+                            <p>{{ $product->advantages ?: 'Chưa có thông tin ưu điểm.' }}</p>
+                        </div>
+                        <div class="product-comparison-column disadvantages">
+                            <h2>Nhược điểm / Điểm cần lưu ý</h2>
+                            <p>{{ $product->disadvantages ?: 'Chưa có thông tin nhược điểm.' }}</p>
+                        </div>
+                    </div>
                     <p class="h5 mb-3">
                         {{ $product->price !== null ? number_format((float) $product->price, 0, ',', '.') . ' đ' : 'Liên hệ' }}
                     </p>
-                    @if ($product->display_affiliate_url)
-                        <a
-                            href="{{ $product->display_affiliate_url }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="btn btn-primary"
-                        >Xem giá và mua sản phẩm</a>
-                    @endif
-                    @include('partials.favorite-button', ['favoriteType' => 'product', 'favoriteItem' => $product])
+                    <div class="product-detail-actions">
+                        @if ($product->display_affiliate_url)
+                            <a
+                                href="{{ $product->display_affiliate_url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="btn btn-primary"
+                            >Xem giá và mua sản phẩm</a>
+                        @else
+                            <button type="button" class="btn btn-primary" disabled>Chưa có link mua hàng</button>
+                        @endif
+                        @include('partials.favorite-button', ['favoriteType' => 'product', 'favoriteItem' => $product])
+                    </div>
                     <div class="mt-4">
                         <span class="fw-semibold">{{ number_format($stats['average'], 1) }}/5</span>
                         <span class="text-muted">({{ $stats['count'] }} đánh giá)</span>
@@ -93,46 +219,18 @@
         @endauth
 
         <div class="d-flex flex-column gap-3">
-            @forelse ($reviewPage['items'] as $review)
-                @php $author = $reviewAuthors->get((int) $review['user_id']); @endphp
-                <article class="card border-0 shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between flex-wrap gap-2">
-                            <strong>{{ $author?->name ?? 'Người dùng #'.$review['user_id'] }}</strong>
-                            <span class="text-muted small">
-                                {{ $review['created_at']?->format('d/m/Y H:i') }}
-                            </span>
-                        </div>
-                        <div class="my-2 fw-semibold">{{ $review['rating'] }}/5</div>
-                        <p class="mb-3">{{ $review['content'] }}</p>
-
-                        @auth
-                            @if (auth()->user()->isAdmin() || (int) auth()->id() === (int) $review['user_id'])
-                                <details>
-                                    <summary class="small text-primary">Sửa đánh giá</summary>
-                                    <form method="POST" action="{{ route('mongo.reviews.update', $review['_id']) }}" class="mt-3">
-                                        @csrf
-                                        @method('PUT')
-                                        <select name="rating" class="form-select mb-2" required>
-                                            @for ($rating = 5; $rating >= 1; $rating--)
-                                                <option value="{{ $rating }}" {{ (int) $review['rating'] === $rating ? 'selected' : '' }}>
-                                                    {{ $rating }}/5
-                                                </option>
-                                            @endfor
-                                        </select>
-                                        <textarea name="content" class="form-control mb-2" rows="2" maxlength="2000" required>{{ $review['content'] }}</textarea>
-                                        <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
-                                    </form>
-                                    <form method="POST" action="{{ route('mongo.reviews.destroy', $review['_id']) }}" class="mt-2" onsubmit="return confirm('Xóa đánh giá này?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
-                                    </form>
-                                </details>
-                            @endif
-                        @endauth
-                    </div>
-                </article>
+            @php
+                $reviews = collect($reviewPage['items']);
+                $topLevelReviews = $reviews->filter(fn ($review) => empty($review['parent_id']))->values();
+                $repliesByReview = $reviews->filter(fn ($review) => ! empty($review['parent_id']))->groupBy('parent_id');
+            @endphp
+            @forelse ($topLevelReviews as $review)
+                @include('partials.mongo-review-item', [
+                    'review' => $review,
+                    'reviewAuthors' => $reviewAuthors,
+                    'repliesByReview' => $repliesByReview,
+                    'depth' => 0,
+                ])
             @empty
                 <p class="text-muted">Chưa có đánh giá nào cho sản phẩm này.</p>
             @endforelse

@@ -13,4 +13,18 @@ class MongoComment extends MongoDocument
     {
         return $this->page(['post_id' => $postId], $page, $perPage);
     }
+
+    public function deleteTree(string $commentId): bool
+    {
+        $cursor = $this->collection->find(
+            ['parent_id' => $commentId],
+            ['projection' => ['_id' => 1]]
+        );
+
+        foreach ($cursor as $reply) {
+            $this->deleteTree((string) $reply['_id']);
+        }
+
+        return $this->deleteById($commentId);
+    }
 }
